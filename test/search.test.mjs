@@ -91,7 +91,7 @@ test("searches the current Mini Season Fortune names and respects older season b
   app.evaluate("applyFilters()");
 
   let visibleCards = app.document.querySelectorAll(".sprite-card").filter(card => !card.hidden);
-  assert.equal(visibleCards.length, 10);
+  assert.equal(visibleCards.length, 11);
   assert.equal(visibleCards.every(card => card.id.startsWith("fortune-") && card.dataset.seasons === "c7ms"), true);
 
   app.document.getElementById("seasonFilter").value = "c7s4";

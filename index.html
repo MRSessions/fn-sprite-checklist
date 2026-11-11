@@ -977,6 +977,7 @@
       "Sweet Dreams",
       "Lil' Squibbly",
       "Lil' Flacko",
+      "Lil' Uzi Vert Jr.",
       "Plundarrgh",
       "Transponder Snail"
     ];
@@ -1220,9 +1221,11 @@
 
     const sprites = [
       ...MINI_SEASON_FAMILIES.flatMap(family => {
+        // Cursed Kelper is still marked unreleased on Fortnite.GG.
         const familyVariants = MINI_SEASON_BASE_ONLY_FAMILIES.has(family)
           ? [["", ""]]
-          : [["", ""], ["Fortune ", "fortune-"]];
+          : [["", ""], ["Fortune ", "fortune-"],
+              ...(family === "Kelper" ? [] : [["Cursed ", "cursed-"]])];
         return familyVariants.map(([prefix, filePrefix]) => {
           const id = `${filePrefix}${slug(family)}-sprite`;
           return {

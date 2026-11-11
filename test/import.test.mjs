@@ -84,7 +84,7 @@ test("imports and exports all 279 prior states while new-season sprites start un
   const currentCards = app.document.querySelectorAll(".sprite-card")
     .filter(card => card.dataset.seasons.split(/\s+/).includes("c7ms"));
   assert.equal(previousIds.length, 279);
-  assert.equal(currentCards.length, 22);
+  assert.equal(currentCards.length, 34);
   app.evaluate(`updateSpriteState(document.getElementById(${JSON.stringify(currentCards[0].id)}), "mastered")`);
 
   const input = app.document.getElementById("importFile");
@@ -96,8 +96,8 @@ test("imports and exports all 279 prior states while new-season sprites start un
 
   const saved = JSON.parse(app.localStorage.getItem("fortnite-sprite-checklist:v1"));
   assert.equal(saved.version, 3);
-  assert.equal(saved.total, 301);
-  assert.equal(Object.keys(saved.states).length, 301);
+  assert.equal(saved.total, 313);
+  assert.equal(Object.keys(saved.states).length, 313);
   for (const [id, state] of Object.entries(states)) {
     assert.equal(app.card(id).dataset.state, state, `${id} imported its prior state`);
     assert.equal(saved.states[id], state, `${id} saved its prior state`);
@@ -107,13 +107,13 @@ test("imports and exports all 279 prior states while new-season sprites start un
     assert.equal(saved.states[card.id], "not-found");
   }
   assert.equal(app.document.getElementById("collectedCount").textContent, 0);
-  assert.equal(app.document.getElementById("remainingCount").textContent, 22);
+  assert.equal(app.document.getElementById("remainingCount").textContent, 34);
 
   await app.document.getElementById("exportFile").dispatch("click");
   assert.equal(app.exportedBlobs.length, 1);
   const exported = JSON.parse(await app.exportedBlobs[0].text());
   assert.equal(exported.version, 3);
-  assert.equal(exported.total, 301);
+  assert.equal(exported.total, 313);
   assert.deepEqual(exported.states, saved.states);
   assert.deepEqual(exported.checked, saved.checked);
 

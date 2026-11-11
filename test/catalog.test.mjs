@@ -5,15 +5,15 @@ import test from "node:test";
 
 import { createApp } from "./app-harness.mjs";
 
-test("matches the 301 released sprites across their three Fortnite seasons", () => {
+test("matches the 313 released sprites across their three Fortnite seasons", () => {
   const app = createApp();
   const catalog = JSON.parse(JSON.stringify(
     app.evaluate("sprites.map(({ id, name, src, seasons }) => ({ id, name, src, seasons }))")
   ));
 
-  assert.equal(catalog.length, 301);
-  assert.equal(new Set(catalog.map(sprite => sprite.id)).size, 301);
-  assert.equal(catalog.filter(sprite => sprite.seasons.includes("c7ms")).length, 22);
+  assert.equal(catalog.length, 313);
+  assert.equal(new Set(catalog.map(sprite => sprite.id)).size, 313);
+  assert.equal(catalog.filter(sprite => sprite.seasons.includes("c7ms")).length, 34);
   assert.equal(catalog.filter(sprite => sprite.seasons.includes("c7s4")).length, 162);
   assert.equal(catalog.filter(sprite => sprite.seasons.includes("c7s3")).length, 117);
   assert.deepEqual(
@@ -21,25 +21,37 @@ test("matches the 301 released sprites across their three Fortnite seasons", () 
     [
       { id: "halfpeel-d-sprite", name: "Halfpeel'd" },
       { id: "fortune-halfpeel-d-sprite", name: "Fortune Halfpeel'd" },
+      { id: "cursed-halfpeel-d-sprite", name: "Cursed Halfpeel'd" },
       { id: "re-pete-sprite", name: "Re-Pete" },
       { id: "fortune-re-pete-sprite", name: "Fortune Re-Pete" },
+      { id: "cursed-re-pete-sprite", name: "Cursed Re-Pete" },
       { id: "barry-o-fish-sprite", name: "Barry O'Fish" },
       { id: "fortune-barry-o-fish-sprite", name: "Fortune Barry O'Fish" },
+      { id: "cursed-barry-o-fish-sprite", name: "Cursed Barry O'Fish" },
       { id: "chester-sprite", name: "Chester" },
       { id: "fortune-chester-sprite", name: "Fortune Chester" },
+      { id: "cursed-chester-sprite", name: "Cursed Chester" },
       { id: "exmarks-sprite", name: "Exmarks" },
       { id: "fortune-exmarks-sprite", name: "Fortune Exmarks" },
+      { id: "cursed-exmarks-sprite", name: "Cursed Exmarks" },
       { id: "wayfinder-sprite", name: "Wayfinder" },
       { id: "fortune-wayfinder-sprite", name: "Fortune Wayfinder" },
+      { id: "cursed-wayfinder-sprite", name: "Cursed Wayfinder" },
       { id: "kelper-sprite", name: "Kelper" },
       { id: "fortune-kelper-sprite", name: "Fortune Kelper" },
       { id: "sweet-dreams-sprite", name: "Sweet Dreams" },
       { id: "lil-squibbly-sprite", name: "Lil' Squibbly" },
       { id: "fortune-lil-squibbly-sprite", name: "Fortune Lil' Squibbly" },
+      { id: "cursed-lil-squibbly-sprite", name: "Cursed Lil' Squibbly" },
       { id: "lil-flacko-sprite", name: "Lil' Flacko" },
       { id: "fortune-lil-flacko-sprite", name: "Fortune Lil' Flacko" },
+      { id: "cursed-lil-flacko-sprite", name: "Cursed Lil' Flacko" },
+      { id: "lil-uzi-vert-jr-sprite", name: "Lil' Uzi Vert Jr." },
+      { id: "fortune-lil-uzi-vert-jr-sprite", name: "Fortune Lil' Uzi Vert Jr." },
+      { id: "cursed-lil-uzi-vert-jr-sprite", name: "Cursed Lil' Uzi Vert Jr." },
       { id: "plundarrgh-sprite", name: "Plundarrgh" },
       { id: "fortune-plundarrgh-sprite", name: "Fortune Plundarrgh" },
+      { id: "cursed-plundarrgh-sprite", name: "Cursed Plundarrgh" },
       { id: "transponder-snail-sprite", name: "Transponder Snail" }
     ]
   );

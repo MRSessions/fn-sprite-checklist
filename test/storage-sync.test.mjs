@@ -56,7 +56,7 @@ test("syncs prior 279-state backups and mixed-season progress through the shared
   const currentCards = app.document.querySelectorAll(".sprite-card")
     .filter(card => card.dataset.seasons.split(/\s+/).includes("c7ms"));
   assert.equal(previousIds.length, 279);
-  assert.equal(currentCards.length, 22);
+  assert.equal(currentCards.length, 34);
   app.evaluate(`updateSpriteState(document.getElementById(${JSON.stringify(currentCards[0].id)}), "mastered")`);
 
   await app.dispatchWindow("storage", {
@@ -71,7 +71,7 @@ test("syncs prior 279-state backups and mixed-season progress through the shared
   assert.equal(currentCards.every(card => card.dataset.state === "not-found"), true);
   assert.equal(app.document.getElementById("seasonFilter").value, "c7ms");
   assert.equal(app.document.getElementById("collectedCount").textContent, 0);
-  assert.equal(app.document.getElementById("remainingCount").textContent, 22);
+  assert.equal(app.document.getElementById("remainingCount").textContent, 34);
 
   const mixedStates = {
     ...states,
@@ -80,7 +80,7 @@ test("syncs prior 279-state backups and mixed-season progress through the shared
   };
   await app.dispatchWindow("storage", {
     key: SAVE_KEY,
-    newValue: JSON.stringify({ version: 3, total: 301, states: mixedStates }),
+    newValue: JSON.stringify({ version: 3, total: 313, states: mixedStates }),
     storageArea: app.localStorage
   });
 
@@ -89,12 +89,12 @@ test("syncs prior 279-state backups and mixed-season progress through the shared
   }
   assert.equal(app.document.getElementById("collectedCount").textContent, 2);
   assert.equal(app.document.getElementById("masteredCount").textContent, 1);
-  assert.equal(app.document.getElementById("remainingCount").textContent, 20);
+  assert.equal(app.document.getElementById("remainingCount").textContent, 32);
 
   const seasonFilter = app.document.getElementById("seasonFilter");
   seasonFilter.value = "all";
   await seasonFilter.dispatch("change");
   assert.equal(app.document.getElementById("collectedCount").textContent, 188);
   assert.equal(app.document.getElementById("masteredCount").textContent, 94);
-  assert.equal(app.document.getElementById("remainingCount").textContent, 113);
+  assert.equal(app.document.getElementById("remainingCount").textContent, 125);
 });
