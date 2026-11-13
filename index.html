@@ -1221,11 +1221,9 @@
 
     const sprites = [
       ...MINI_SEASON_FAMILIES.flatMap(family => {
-        // Cursed Kelper is still marked unreleased on Fortnite.GG.
         const familyVariants = MINI_SEASON_BASE_ONLY_FAMILIES.has(family)
           ? [["", ""]]
-          : [["", ""], ["Fortune ", "fortune-"],
-              ...(family === "Kelper" ? [] : [["Cursed ", "cursed-"]])];
+          : [["", ""], ["Fortune ", "fortune-"], ["Cursed ", "cursed-"]];
         return familyVariants.map(([prefix, filePrefix]) => {
           const id = `${filePrefix}${slug(family)}-sprite`;
           return {

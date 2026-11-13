@@ -5,15 +5,15 @@ import test from "node:test";
 
 import { createApp } from "./app-harness.mjs";
 
-test("matches the 313 released sprites across their three Fortnite seasons", () => {
+test("matches the 314 released sprites across their three Fortnite seasons", () => {
   const app = createApp();
   const catalog = JSON.parse(JSON.stringify(
     app.evaluate("sprites.map(({ id, name, src, seasons }) => ({ id, name, src, seasons }))")
   ));
 
-  assert.equal(catalog.length, 313);
-  assert.equal(new Set(catalog.map(sprite => sprite.id)).size, 313);
-  assert.equal(catalog.filter(sprite => sprite.seasons.includes("c7ms")).length, 34);
+  assert.equal(catalog.length, 314);
+  assert.equal(new Set(catalog.map(sprite => sprite.id)).size, 314);
+  assert.equal(catalog.filter(sprite => sprite.seasons.includes("c7ms")).length, 35);
   assert.equal(catalog.filter(sprite => sprite.seasons.includes("c7s4")).length, 162);
   assert.equal(catalog.filter(sprite => sprite.seasons.includes("c7s3")).length, 117);
   assert.deepEqual(
@@ -39,6 +39,7 @@ test("matches the 313 released sprites across their three Fortnite seasons", () 
       { id: "cursed-wayfinder-sprite", name: "Cursed Wayfinder" },
       { id: "kelper-sprite", name: "Kelper" },
       { id: "fortune-kelper-sprite", name: "Fortune Kelper" },
+      { id: "cursed-kelper-sprite", name: "Cursed Kelper" },
       { id: "sweet-dreams-sprite", name: "Sweet Dreams" },
       { id: "lil-squibbly-sprite", name: "Lil' Squibbly" },
       { id: "fortune-lil-squibbly-sprite", name: "Fortune Lil' Squibbly" },
