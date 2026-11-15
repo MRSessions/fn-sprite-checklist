@@ -5,20 +5,27 @@ import test from "node:test";
 
 import { createApp } from "./app-harness.mjs";
 
-test("matches the 314 released sprites across their three Fortnite seasons", () => {
+test("matches the 321 released sprites across their three Fortnite seasons", () => {
   const app = createApp();
   const catalog = JSON.parse(JSON.stringify(
     app.evaluate("sprites.map(({ id, name, src, seasons }) => ({ id, name, src, seasons }))")
   ));
 
-  assert.equal(catalog.length, 314);
-  assert.equal(new Set(catalog.map(sprite => sprite.id)).size, 314);
-  assert.equal(catalog.filter(sprite => sprite.seasons.includes("c7ms")).length, 35);
+  assert.equal(catalog.length, 321);
+  assert.equal(new Set(catalog.map(sprite => sprite.id)).size, 321);
+  assert.equal(catalog.filter(sprite => sprite.seasons.includes("c7ms")).length, 42);
   assert.equal(catalog.filter(sprite => sprite.seasons.includes("c7s4")).length, 162);
   assert.equal(catalog.filter(sprite => sprite.seasons.includes("c7s3")).length, 117);
   assert.deepEqual(
     catalog.filter(sprite => sprite.seasons.includes("c7ms")).map(({ id, name }) => ({ id, name })),
     [
+      { id: "squiplash-sprite", name: "Squiplash" },
+      { id: "fortune-squiplash-sprite", name: "Fortune Squiplash" },
+      { id: "cursed-squiplash-sprite", name: "Cursed Squiplash" },
+      { id: "mini-miku-sprite", name: "Mini Miku" },
+      { id: "fortune-mini-miku-sprite", name: "Fortune Mini Miku" },
+      { id: "cursed-mini-miku-sprite", name: "Cursed Mini Miku" },
+      { id: "zee-sprite", name: "Zee" },
       { id: "halfpeel-d-sprite", name: "Halfpeel'd" },
       { id: "fortune-halfpeel-d-sprite", name: "Fortune Halfpeel'd" },
       { id: "cursed-halfpeel-d-sprite", name: "Cursed Halfpeel'd" },
@@ -121,6 +128,20 @@ test("matches the 314 released sprites across their three Fortnite seasons", () 
     .filter(file => file.endsWith(".webp"))
     .sort();
   assert.deepEqual(imageFiles, manifestFiles);
+});
+
+test("excludes unverified Gold and Zee variants from the Mini Season", () => {
+  const app = createApp();
+  const currentIds = Array.from(app.evaluate('sprites.filter(sprite => sprite.seasons.includes("c7ms")).map(sprite => sprite.id)'));
+
+  assert.equal(currentIds.some(id => id.startsWith("gold-")), false);
+  assert.deepEqual(currentIds.filter(id => id.endsWith("zee-sprite")), ["zee-sprite"]);
+  assert.deepEqual(currentIds.filter(id => id.endsWith("squiplash-sprite")), [
+    "squiplash-sprite", "fortune-squiplash-sprite", "cursed-squiplash-sprite"
+  ]);
+  assert.deepEqual(currentIds.filter(id => id.endsWith("mini-miku-sprite")), [
+    "mini-miku-sprite", "fortune-mini-miku-sprite", "cursed-mini-miku-sprite"
+  ]);
 });
 
 test("includes exactly the 26 released Trick or Treat sprites", () => {
