@@ -75,7 +75,7 @@ test("loads an existing 117-entry save without changing past progress", async ()
   assert.equal(app.document.getElementById("collectedCount").textContent, 2);
   assert.equal(app.document.getElementById("masteredCount").textContent, 1);
 
-  const expandedSave = JSON.parse(app.localStorage.getItem(SAVE_KEY));
+  const expandedSave = JSON.parse(app.localStorage.getItem(app.evaluate("LS_KEY")));
   assert.equal(expandedSave.states["water-sprite"], "found");
   assert.equal(expandedSave.states["gold-water-sprite"], "mastered");
   assert.equal(expandedSave.states["jackrabbit-sprite"], "not-found");
@@ -102,9 +102,10 @@ test("preserves all 314 existing sprite IDs, order, and saved states when adding
   assert.equal(previousIds.length, 314);
   assert.deepEqual(currentIds.filter(id => previousIds.includes(id)), previousIds);
   assert.deepEqual(currentIds.filter(id => !previousIds.includes(id)), addedIds);
-  const expandedSave = JSON.parse(app.localStorage.getItem(SAVE_KEY));
+  const expandedSave = JSON.parse(app.localStorage.getItem(app.evaluate("LS_KEY")));
   assert.equal(Object.keys(expandedSave.states).length, 321);
-  assert.equal(app.evaluate("LS_KEY"), SAVE_KEY);
+  assert.equal(app.evaluate("LEGACY_LS_KEY"), SAVE_KEY);
+  assert.match(app.evaluate("LS_KEY"), /^fortnite-sprite-checklist:protected:v1:[a-f0-9]{16}$/);
   assert.equal(expandedSave.version, 3);
   assert.equal(app.card("bounty-hunter-body-slam-sprite").dataset.name, "Bounty Hunter Crash Bandicoot Sprite");
   assert.equal(app.card("bounty-hunter-body-slam-sprite").dataset.state, "mastered");
@@ -181,7 +182,7 @@ test("loads legacy checked saves without moving old progress into the new season
   ));
   const checked = Object.fromEntries(previousIds.map((id, index) => [id, index % 2 === 0]));
   const app = createApp({ storage: { [SAVE_KEY]: JSON.stringify({ version: 1, checked }) } });
-  const expandedSave = JSON.parse(app.localStorage.getItem(SAVE_KEY));
+  const expandedSave = JSON.parse(app.localStorage.getItem(app.evaluate("LS_KEY")));
 
   assert.equal(expandedSave.version, 3);
   assert.equal(Object.keys(expandedSave.states).length, 321);
@@ -233,9 +234,9 @@ test("preserves all 313 existing states when Cursed Kelper is added", () => {
   const currentIds = Array.from(app.evaluate("sprites.map(sprite => sprite.id)"));
   assert.equal(previousIds.length, 313);
   assert.deepEqual(currentIds.filter(id => previousIds.includes(id)), previousIds);
-  const saved = JSON.parse(app.localStorage.getItem(SAVE_KEY));
+  const saved = JSON.parse(app.localStorage.getItem(app.evaluate("LS_KEY")));
   for (const id of previousIds) assert.equal(saved.states[id], states[id]);
   assert.equal(saved.states["cursed-kelper-sprite"], "not-found");
   assert.equal(saved.version, 3);
-  assert.equal(app.evaluate("LS_KEY"), SAVE_KEY);
+  assert.equal(app.evaluate("LEGACY_LS_KEY"), SAVE_KEY);
 });

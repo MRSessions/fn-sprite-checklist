@@ -22,6 +22,109 @@ test("rejects malformed and unsupported backup data", () => {
   );
 });
 
+test("rejects an unknown sprite atomically before confirming a public v3 import", async () => {
+  let confirmations = 0;
+  const app = createApp({ confirm: () => { confirmations += 1; return true; } });
+  await app.card("zee-sprite").dispatch("keydown", { key: "3" });
+  const key = app.evaluate("LS_KEY");
+  const rawBefore = app.localStorage.getItem(key);
+  const statesBefore = JSON.parse(JSON.stringify(app.evaluate("currentData().states")));
+  assert.notEqual(rawBefore, null);
+  assert.equal(statesBefore["zee-sprite"], "mastered");
+
+  const input = app.document.getElementById("importFile");
+  input.files = [{
+    name: "newer-catalog-backup.json",
+    text: async () => JSON.stringify({
+      version: 3,
+      states: { "zee-sprite": "not-found", "future-sprite": "mastered" }
+    })
+  }];
+  await input.dispatch("change");
+
+  assert.equal(confirmations, 0);
+  assert.equal(app.card("zee-sprite").dataset.state, "mastered");
+  assert.deepEqual(JSON.parse(JSON.stringify(app.evaluate("currentData().states"))), statesBefore);
+  assert.equal(app.localStorage.getItem(key), rawBefore);
+  assert.match(app.document.getElementById("status").innerHTML, /Import failed:.*sprites absent from this tab/);
+});
+
+test("rejects a future protected storage version atomically despite public backup version 3", async () => {
+  let confirmations = 0;
+  const app = createApp({ confirm: () => { confirmations += 1; return true; } });
+  await app.card("zee-sprite").dispatch("keydown", { key: "3" });
+  const key = app.evaluate("LS_KEY");
+  const rawBefore = app.localStorage.getItem(key);
+  const statesBefore = JSON.parse(JSON.stringify(app.evaluate("currentData().states")));
+  const envelope = JSON.parse(JSON.stringify(app.evaluate("storageData()")));
+  envelope.storageVersion = 2;
+  envelope.states["zee-sprite"] = "not-found";
+  envelope.checked["zee-sprite"] = false;
+  assert.equal(envelope.version, 3);
+
+  const input = app.document.getElementById("importFile");
+  input.files = [{ name: "future-protected.json", text: async () => JSON.stringify(envelope) }];
+  await input.dispatch("change");
+
+  assert.equal(confirmations, 0);
+  assert.equal(app.card("zee-sprite").dataset.state, "mastered");
+  assert.deepEqual(JSON.parse(JSON.stringify(app.evaluate("currentData().states"))), statesBefore);
+  assert.equal(app.localStorage.getItem(key), rawBefore);
+  assert.match(app.document.getElementById("status").innerHTML, /Import failed:.*newer checklist version/);
+});
+
+test("imports a complete supported protected envelope as an intentional full replacement", async () => {
+  let confirmations = 0;
+  const app = createApp({ confirm: () => { confirmations += 1; return true; } });
+  await app.card("zee-sprite").dispatch("keydown", { key: "3" });
+  const envelope = JSON.parse(JSON.stringify(app.evaluate("storageData()")));
+  envelope.states["zee-sprite"] = "not-found";
+  envelope.checked["zee-sprite"] = false;
+  envelope.states["water-sprite"] = "found";
+  envelope.checked["water-sprite"] = true;
+  const input = app.document.getElementById("importFile");
+  input.files = [{ name: "supported-protected.json", text: async () => JSON.stringify(envelope) }];
+
+  await input.dispatch("change");
+
+  assert.equal(confirmations, 1);
+  assert.equal(app.card("zee-sprite").dataset.state, "not-found");
+  assert.equal(app.card("water-sprite").dataset.state, "found");
+  assert.deepEqual(JSON.parse(JSON.stringify(app.evaluate("currentData().states"))), envelope.states);
+  const saved = JSON.parse(app.localStorage.getItem(app.evaluate("LS_KEY")));
+  assert.equal(saved.version, 3);
+  assert.equal(saved.storageVersion, 1);
+  assert.equal(saved.total, envelope.catalogIds.length);
+  assert.deepEqual(saved.catalogIds, envelope.catalogIds);
+  assert.deepEqual(saved.states, envelope.states);
+  assert.deepEqual(saved.checked, envelope.checked);
+  assert.doesNotThrow(() => app.evaluate("readProtectedData(LS_KEY, localStorage.getItem(LS_KEY))"));
+});
+
+test("rejects an incomplete protected envelope atomically instead of treating it as a partial public backup", async () => {
+  let confirmations = 0;
+  const app = createApp({ confirm: () => { confirmations += 1; return true; } });
+  await app.card("zee-sprite").dispatch("keydown", { key: "3" });
+  const key = app.evaluate("LS_KEY");
+  const rawBefore = app.localStorage.getItem(key);
+  const statesBefore = JSON.parse(JSON.stringify(app.evaluate("currentData().states")));
+  const envelope = JSON.parse(JSON.stringify(app.evaluate("storageData()")));
+  envelope.states = { "zee-sprite": "not-found" };
+  delete envelope.checked;
+  assert.equal(envelope.storageVersion, 1);
+  assert.equal(envelope.catalogIds.length, app.evaluate("sprites.length"));
+
+  const input = app.document.getElementById("importFile");
+  input.files = [{ name: "partial-protected.json", text: async () => JSON.stringify(envelope) }];
+  await input.dispatch("change");
+
+  assert.equal(confirmations, 0);
+  assert.equal(app.card("zee-sprite").dataset.state, "mastered");
+  assert.deepEqual(JSON.parse(JSON.stringify(app.evaluate("currentData().states"))), statesBefore);
+  assert.equal(app.localStorage.getItem(key), rawBefore);
+  assert.match(app.document.getElementById("status").innerHTML, /Import failed:.*incomplete or invalid states/);
+});
+
 test("accepts current and legacy backups and calculates replacement totals", () => {
   const app = createApp();
   assert.doesNotThrow(() => app.evaluate(`validateImportData({
@@ -68,7 +171,7 @@ test("confirming a valid import applies and saves the replacement", async () => 
 
   assert.equal(app.card("water-sprite").dataset.state, "found");
   assert.equal(app.card("gold-water-sprite").dataset.state, "mastered");
-  const saved = JSON.parse(app.localStorage.getItem("fortnite-sprite-checklist:v1"));
+  const saved = JSON.parse(app.localStorage.getItem(app.evaluate("LS_KEY")));
   assert.equal(saved.states["water-sprite"], "found");
   assert.equal(saved.states["gold-water-sprite"], "mastered");
 });
@@ -94,7 +197,7 @@ test("imports and exports all 279 prior states while new-season sprites start un
   }];
   await input.dispatch("change");
 
-  const saved = JSON.parse(app.localStorage.getItem("fortnite-sprite-checklist:v1"));
+  const saved = JSON.parse(app.localStorage.getItem(app.evaluate("LS_KEY")));
   assert.equal(saved.version, 3);
   assert.equal(saved.total, 321);
   assert.equal(Object.keys(saved.states).length, 321);
@@ -113,6 +216,8 @@ test("imports and exports all 279 prior states while new-season sprites start un
   assert.equal(app.exportedBlobs.length, 1);
   const exported = JSON.parse(await app.exportedBlobs[0].text());
   assert.equal(exported.version, 3);
+  assert.equal(Object.hasOwn(exported, "storageVersion"), false);
+  assert.equal(Object.hasOwn(exported, "catalogIds"), false);
   assert.equal(exported.total, 321);
   assert.deepEqual(exported.states, saved.states);
   assert.deepEqual(exported.checked, saved.checked);
@@ -153,7 +258,7 @@ test("imports and exports all 314 existing states while the seven additions star
 
   await input.dispatch("change");
 
-  const saved = JSON.parse(app.localStorage.getItem("fortnite-sprite-checklist:v1"));
+  const saved = JSON.parse(app.localStorage.getItem(app.evaluate("LS_KEY")));
   assert.equal(saved.version, 3);
   assert.equal(saved.total, 321);
   assert.equal(Object.keys(saved.states).length, 321);
@@ -170,6 +275,8 @@ test("imports and exports all 314 existing states while the seven additions star
   assert.equal(app.exportedBlobs.length, 1);
   const exported = JSON.parse(await app.exportedBlobs[0].text());
   assert.equal(exported.version, 3);
+  assert.equal(Object.hasOwn(exported, "storageVersion"), false);
+  assert.equal(Object.hasOwn(exported, "catalogIds"), false);
   assert.equal(exported.total, 321);
   assert.deepEqual(exported.states, saved.states);
   assert.deepEqual(exported.checked, saved.checked);

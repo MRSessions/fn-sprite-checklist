@@ -15,7 +15,23 @@ Keep `index.html` and the `sprites/` folder together. The HTML references the sp
 Progress is saved automatically in the user's browser using `localStorage`.
 Users can also export a JSON backup from the page and import that JSON file later to reload or share a checklist.
 
-The current page uses the same save key as the previous image-overlay checklist and maps older sprite IDs into the new individual sprite cards where the sprite still exists.
+The current page migrates valid progress from the previous shared save into protected,
+catalog-specific browser storage. Existing sprite IDs and older image-overlay IDs are
+preserved. JSON exports retain the existing version 3 format, and older exports can
+still be imported.
+
+After this update, refresh every already-open checklist tab before editing there.
+Already-loaded older copies keep writing their older save; they cannot overwrite the
+protected progress, and their later edits are not merged automatically. Catalog updates
+also use separate protected saves, copying the most complete compatible older catalog
+only when the new catalog has no save of its own. A tab that detects newer, conflicting,
+or invalid protected progress stops editing rather than discard it; Export retains the
+stored data for recovery.
+
+Import is an explicit replacement: IDs absent from an imported older backup become
+Not Found. Reset still clears only the selected season, or all sprites when All seasons
+is selected. Cleared marks are not restored by merging older saves. Progress erased by
+an older build before migration can only be recovered from an intact tab or backup.
 
 Important notes:
 
@@ -24,6 +40,26 @@ Important notes:
 - Clearing browser cache/site data may delete saved progress.
 - Opening the page from a different domain, browser, device, or file path may use a separate save slot.
 - No account login or cloud sync is included.
+
+## Update and release checks
+
+Every catalog or saving change must pass `npm test` before publication. The persistence
+regressions are part of that command: they exercise the shipped 314- and 321-sprite
+bundles writing the old save while the current page is open and while it is closed,
+legacy migration, later catalog generations, same-catalog tabs, and intentional
+import/reset replacement. Keep these cases when extending the catalog; preserve
+existing sprite IDs and use the protected storage protocol for future saves.
+
+Before pushing, also run `git diff --check`, verify every referenced sprite image,
+and check the candidate in a fresh isolated browser session. Verify migration from
+existing progress, card state cycling, filters, export/import, selected-season and
+all-season reset, reload, and old-tab protection without using anyone's real browser
+storage. Do not publish while a regression or required verification is unresolved.
+
+Publication uses `main` and the existing GitHub Pages workflow. After pushing, verify
+the exact remote commit, successful Pages deployment for that commit, live HTML and
+artwork, and saving behavior in a new isolated session at
+<https://sprites.doomedgaming.com/> before calling the update complete.
 
 ## Artwork disclaimer
 

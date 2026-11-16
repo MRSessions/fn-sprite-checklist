@@ -218,6 +218,14 @@ class FakeStorage {
     return this.values.has(key) ? this.values.get(key) : null;
   }
 
+  get length() {
+    return this.values.size;
+  }
+
+  key(index) {
+    return [...this.values.keys()][index] ?? null;
+  }
+
   setItem(key, value) {
     this.values.set(key, String(value));
   }
@@ -225,6 +233,14 @@ class FakeStorage {
   removeItem(key) {
     this.values.delete(key);
   }
+
+  clear() {
+    this.values.clear();
+  }
+}
+
+export function createStorage(initial = {}) {
+  return new FakeStorage(initial);
 }
 
 function buildDocument(html) {
@@ -267,8 +283,11 @@ function buildDocument(html) {
   return document;
 }
 
-export function createApp({ storage = {}, confirm = () => true } = {}) {
-  const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
+export function createApp({
+  storage = {},
+  confirm = () => true,
+  html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8")
+} = {}) {
   const script = html.match(/<script>([\s\S]*?)<\/script>/)?.[1];
   if (!script) throw new Error("Application script not found");
 
@@ -281,7 +300,7 @@ export function createApp({ storage = {}, confirm = () => true } = {}) {
       windowListeners.set(type, listeners);
     }
   };
-  const localStorage = new FakeStorage(storage);
+  const localStorage = storage instanceof FakeStorage ? storage : new FakeStorage(storage);
   const exportedBlobs = [];
   let timerId = 0;
   const context = vm.createContext({
