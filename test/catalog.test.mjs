@@ -5,61 +5,78 @@ import test from "node:test";
 
 import { createApp } from "./app-harness.mjs";
 
-test("matches the 321 released sprites across their three Fortnite seasons", () => {
+test("matches the 338 released sprites across their three Fortnite seasons", () => {
   const app = createApp();
   const catalog = JSON.parse(JSON.stringify(
     app.evaluate("sprites.map(({ id, name, src, seasons }) => ({ id, name, src, seasons }))")
   ));
 
-  assert.equal(catalog.length, 321);
-  assert.equal(new Set(catalog.map(sprite => sprite.id)).size, 321);
-  assert.equal(catalog.filter(sprite => sprite.seasons.includes("c7ms")).length, 42);
+  assert.equal(catalog.length, 338);
+  assert.equal(new Set(catalog.map(sprite => sprite.id)).size, 338);
+  assert.equal(catalog.filter(sprite => sprite.seasons.includes("c7ms")).length, 59);
   assert.equal(catalog.filter(sprite => sprite.seasons.includes("c7s4")).length, 162);
   assert.equal(catalog.filter(sprite => sprite.seasons.includes("c7s3")).length, 117);
   assert.deepEqual(
     catalog.filter(sprite => sprite.seasons.includes("c7ms")).map(({ id, name }) => ({ id, name })),
     [
+      { id: "sir-oscar-the-second-sprite", name: "Sir Oscar the Second" },
+      { id: "fortune-sir-oscar-the-second-sprite", name: "Fortune Sir Oscar the Second" },
+      { id: "cursed-sir-oscar-the-second-sprite", name: "Cursed Sir Oscar the Second" },
+      { id: "gold-sir-oscar-the-second-sprite", name: "Gold Sir Oscar the Second" },
       { id: "squiplash-sprite", name: "Squiplash" },
       { id: "fortune-squiplash-sprite", name: "Fortune Squiplash" },
       { id: "cursed-squiplash-sprite", name: "Cursed Squiplash" },
+      { id: "gold-squiplash-sprite", name: "Gold Squiplash" },
       { id: "mini-miku-sprite", name: "Mini Miku" },
       { id: "fortune-mini-miku-sprite", name: "Fortune Mini Miku" },
       { id: "cursed-mini-miku-sprite", name: "Cursed Mini Miku" },
+      { id: "gold-mini-miku-sprite", name: "Gold Mini Miku" },
       { id: "zee-sprite", name: "Zee" },
       { id: "halfpeel-d-sprite", name: "Halfpeel'd" },
       { id: "fortune-halfpeel-d-sprite", name: "Fortune Halfpeel'd" },
       { id: "cursed-halfpeel-d-sprite", name: "Cursed Halfpeel'd" },
+      { id: "gold-halfpeel-d-sprite", name: "Gold Halfpeel'd" },
       { id: "re-pete-sprite", name: "Re-Pete" },
       { id: "fortune-re-pete-sprite", name: "Fortune Re-Pete" },
       { id: "cursed-re-pete-sprite", name: "Cursed Re-Pete" },
+      { id: "gold-re-pete-sprite", name: "Gold Re-Pete" },
       { id: "barry-o-fish-sprite", name: "Barry O'Fish" },
       { id: "fortune-barry-o-fish-sprite", name: "Fortune Barry O'Fish" },
       { id: "cursed-barry-o-fish-sprite", name: "Cursed Barry O'Fish" },
+      { id: "gold-barry-o-fish-sprite", name: "Gold Barry O'Fish" },
       { id: "chester-sprite", name: "Chester" },
       { id: "fortune-chester-sprite", name: "Fortune Chester" },
       { id: "cursed-chester-sprite", name: "Cursed Chester" },
+      { id: "gold-chester-sprite", name: "Gold Chester" },
       { id: "exmarks-sprite", name: "Exmarks" },
       { id: "fortune-exmarks-sprite", name: "Fortune Exmarks" },
       { id: "cursed-exmarks-sprite", name: "Cursed Exmarks" },
+      { id: "gold-exmarks-sprite", name: "Gold Exmarks" },
       { id: "wayfinder-sprite", name: "Wayfinder" },
       { id: "fortune-wayfinder-sprite", name: "Fortune Wayfinder" },
       { id: "cursed-wayfinder-sprite", name: "Cursed Wayfinder" },
+      { id: "gold-wayfinder-sprite", name: "Gold Wayfinder" },
       { id: "kelper-sprite", name: "Kelper" },
       { id: "fortune-kelper-sprite", name: "Fortune Kelper" },
       { id: "cursed-kelper-sprite", name: "Cursed Kelper" },
+      { id: "gold-kelper-sprite", name: "Gold Kelper" },
       { id: "sweet-dreams-sprite", name: "Sweet Dreams" },
       { id: "lil-squibbly-sprite", name: "Lil' Squibbly" },
       { id: "fortune-lil-squibbly-sprite", name: "Fortune Lil' Squibbly" },
       { id: "cursed-lil-squibbly-sprite", name: "Cursed Lil' Squibbly" },
+      { id: "gold-lil-squibbly-sprite", name: "Gold Lil' Squibbly" },
       { id: "lil-flacko-sprite", name: "Lil' Flacko" },
       { id: "fortune-lil-flacko-sprite", name: "Fortune Lil' Flacko" },
       { id: "cursed-lil-flacko-sprite", name: "Cursed Lil' Flacko" },
+      { id: "gold-lil-flacko-sprite", name: "Gold Lil' Flacko" },
       { id: "lil-uzi-vert-jr-sprite", name: "Lil' Uzi Vert Jr." },
       { id: "fortune-lil-uzi-vert-jr-sprite", name: "Fortune Lil' Uzi Vert Jr." },
       { id: "cursed-lil-uzi-vert-jr-sprite", name: "Cursed Lil' Uzi Vert Jr." },
+      { id: "gold-lil-uzi-vert-jr-sprite", name: "Gold Lil' Uzi Vert Jr." },
       { id: "plundarrgh-sprite", name: "Plundarrgh" },
       { id: "fortune-plundarrgh-sprite", name: "Fortune Plundarrgh" },
       { id: "cursed-plundarrgh-sprite", name: "Cursed Plundarrgh" },
+      { id: "gold-plundarrgh-sprite", name: "Gold Plundarrgh" },
       { id: "transponder-snail-sprite", name: "Transponder Snail" }
     ]
   );
@@ -130,17 +147,24 @@ test("matches the 321 released sprites across their three Fortnite seasons", () 
   assert.deepEqual(imageFiles, manifestFiles);
 });
 
-test("excludes unverified Gold and Zee variants from the Mini Season", () => {
+test("includes exactly the released Mini Season Gold variants and keeps base-only families unchanged", () => {
   const app = createApp();
   const currentIds = Array.from(app.evaluate('sprites.filter(sprite => sprite.seasons.includes("c7ms")).map(sprite => sprite.id)'));
 
-  assert.equal(currentIds.some(id => id.startsWith("gold-")), false);
+  assert.deepEqual(currentIds.filter(id => id.startsWith("gold-")), [
+    "gold-sir-oscar-the-second-sprite", "gold-squiplash-sprite", "gold-mini-miku-sprite",
+    "gold-halfpeel-d-sprite", "gold-re-pete-sprite", "gold-barry-o-fish-sprite",
+    "gold-chester-sprite", "gold-exmarks-sprite", "gold-wayfinder-sprite", "gold-kelper-sprite",
+    "gold-lil-squibbly-sprite", "gold-lil-flacko-sprite", "gold-lil-uzi-vert-jr-sprite", "gold-plundarrgh-sprite"
+  ]);
   assert.deepEqual(currentIds.filter(id => id.endsWith("zee-sprite")), ["zee-sprite"]);
+  assert.deepEqual(currentIds.filter(id => id.endsWith("sweet-dreams-sprite")), ["sweet-dreams-sprite"]);
+  assert.deepEqual(currentIds.filter(id => id.endsWith("transponder-snail-sprite")), ["transponder-snail-sprite"]);
   assert.deepEqual(currentIds.filter(id => id.endsWith("squiplash-sprite")), [
-    "squiplash-sprite", "fortune-squiplash-sprite", "cursed-squiplash-sprite"
+    "squiplash-sprite", "fortune-squiplash-sprite", "cursed-squiplash-sprite", "gold-squiplash-sprite"
   ]);
   assert.deepEqual(currentIds.filter(id => id.endsWith("mini-miku-sprite")), [
-    "mini-miku-sprite", "fortune-mini-miku-sprite", "cursed-mini-miku-sprite"
+    "mini-miku-sprite", "fortune-mini-miku-sprite", "cursed-mini-miku-sprite", "gold-mini-miku-sprite"
   ]);
 });
 

@@ -970,6 +970,7 @@
       ["Galaxy ", "galaxy-"]
     ];
     const MINI_SEASON_FAMILIES = [
+      "Sir Oscar the Second",
       "Squiplash",
       "Mini Miku",
       "Zee",
@@ -988,6 +989,22 @@
       "Transponder Snail"
     ];
     const MINI_SEASON_BASE_ONLY_FAMILIES = new Set(["Sweet Dreams", "Transponder Snail", "Zee"]);
+    const MINI_SEASON_GOLD_FAMILIES = new Set([
+      "Sir Oscar the Second",
+      "Squiplash",
+      "Mini Miku",
+      "Halfpeel'd",
+      "Re-Pete",
+      "Barry O'Fish",
+      "Chester",
+      "Exmarks",
+      "Wayfinder",
+      "Kelper",
+      "Lil' Squibbly",
+      "Lil' Flacko",
+      "Lil' Uzi Vert Jr.",
+      "Plundarrgh"
+    ]);
     const SEASON_FOUR_VARIANTS = [
       ["", ""],
       ["Gold ", "gold-"],
@@ -1227,9 +1244,12 @@
 
     const sprites = [
       ...MINI_SEASON_FAMILIES.flatMap(family => {
-        const familyVariants = MINI_SEASON_BASE_ONLY_FAMILIES.has(family)
-          ? [["", ""]]
-          : [["", ""], ["Fortune ", "fortune-"], ["Cursed ", "cursed-"]];
+        const familyVariants = [
+          ...(MINI_SEASON_BASE_ONLY_FAMILIES.has(family)
+            ? [["", ""]]
+            : [["", ""], ["Fortune ", "fortune-"], ["Cursed ", "cursed-"]]),
+          ...(MINI_SEASON_GOLD_FAMILIES.has(family) ? [["Gold ", "gold-"]] : [])
+        ];
         return familyVariants.map(([prefix, filePrefix]) => {
           const id = `${filePrefix}${slug(family)}-sprite`;
           return {

@@ -91,7 +91,7 @@ test("searches the current Mini Season Fortune names and respects older season b
   app.evaluate("applyFilters()");
 
   let visibleCards = app.document.querySelectorAll(".sprite-card").filter(card => !card.hidden);
-  assert.equal(visibleCards.length, 13);
+  assert.equal(visibleCards.length, 14);
   assert.equal(visibleCards.every(card => card.id.startsWith("fortune-") && card.dataset.seasons === "c7ms"), true);
 
   app.document.getElementById("seasonFilter").value = "c7s4";
@@ -103,4 +103,23 @@ test("searches the current Mini Season Fortune names and respects older season b
   app.evaluate("applyFilters()");
   visibleCards = app.document.querySelectorAll(".sprite-card").filter(card => !card.hidden);
   assert.deepEqual(visibleCards.map(card => [card.id, card.dataset.name]), [["sweet-dreams-sprite", "Sweet Dreams"]]);
+});
+
+test("finds all four Sir Oscar variants and the fourteen released Mini Season Gold variants", () => {
+  const app = createApp();
+  const search = app.document.getElementById("spriteSearch");
+  search.value = "sir oscar";
+  app.evaluate("applyFilters()");
+
+  let visibleCards = app.document.querySelectorAll(".sprite-card").filter(card => !card.hidden);
+  assert.deepEqual(visibleCards.map(card => card.id), [
+    "sir-oscar-the-second-sprite", "fortune-sir-oscar-the-second-sprite",
+    "cursed-sir-oscar-the-second-sprite", "gold-sir-oscar-the-second-sprite"
+  ]);
+
+  search.value = "gold";
+  app.evaluate("applyFilters()");
+  visibleCards = app.document.querySelectorAll(".sprite-card").filter(card => !card.hidden);
+  assert.equal(visibleCards.length, 14);
+  assert.equal(visibleCards.every(card => card.id.startsWith("gold-") && card.dataset.seasons === "c7ms"), true);
 });

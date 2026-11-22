@@ -50,6 +50,13 @@ legacy migration, later catalog generations, same-catalog tabs, and intentional
 import/reset replacement. Keep these cases when extending the catalog; preserve
 existing sprite IDs and use the protected storage protocol for future saves.
 
+For each catalog addition, retain the actual preceding protected release and its IDs
+as test fixtures. Verify its complete progress migration and stale writes with the
+new page both open and closed/reopened. Name corrections retain their existing IDs;
+ID removals or replacements require a tested migration. A separately authorized
+rollback must retain every shipped ID or supply a tested migration, including a
+browser that only visited the newer catalog, with saved marks and editing verified.
+
 Before pushing, also run `git diff --check`, verify every referenced sprite image,
 and check the candidate in a fresh isolated browser session. Verify migration from
 existing progress, card state cycling, filters, export/import, selected-season and

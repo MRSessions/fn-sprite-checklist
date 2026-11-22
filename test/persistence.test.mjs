@@ -14,6 +14,8 @@ const priorBundles = [
   // Actual deployed 321-card bundle from commit 60cabce1cba58fafb5efcc9561586f1c474df4e8.
   { count: 321, html: fs.readFileSync(new URL("./fixtures/2026-11-15-index.txt", import.meta.url), "utf8") }
 ];
+// Actual protected-storage release from commit 7e6ddcdf0c358bfdea0cdccc790a6a27510d2ef7.
+const protectedPriorHtml = fs.readFileSync(new URL("./fixtures/2026-11-16-index.txt", import.meta.url), "utf8");
 
 function plain(value) {
   return JSON.parse(JSON.stringify(value));
@@ -138,6 +140,49 @@ for (const priorBundle of priorBundles.flatMap(bundle => [false, true].map(close
     markAndSave(patched, "gold-water-sprite", "found");
     assert.equal(JSON.parse(storage.getItem(key)).states["zee-sprite"], "mastered");
     assert.equal(storage.getItem(LEGACY_KEY), overwrittenLegacyRaw);
+  });
+}
+
+for (const closed of [false, true]) {
+  test(`the actual protected321 release cannot erase added-sprite mastery while the candidate is ${closed ? "closed then reopened" : "open"}`, async () => {
+    const storage = createStorage();
+    let prior = createApp({ storage, html: protectedPriorHtml });
+    const priorCatalog = plain(prior.evaluate("sprites"));
+    const priorIds = new Set(priorCatalog.map(sprite => sprite.id));
+    const priorKey = prior.evaluate("LS_KEY");
+    assert.equal(priorCatalog.length, 321);
+    markAndSave(prior, "zee-sprite");
+    const priorRaw = storage.getItem(priorKey);
+    if (closed) prior = null;
+
+    let candidate = createApp({ storage });
+    const candidateCatalog = plain(candidate.evaluate("sprites"));
+    assert.deepEqual(candidateCatalog.filter(sprite => priorIds.has(sprite.id)), priorCatalog);
+    const addedIds = candidateCatalog.filter(sprite => !priorIds.has(sprite.id)).map(sprite => sprite.id);
+    assert.ok(addedIds.length > 0, "the candidate must extend the actual protected321 catalog");
+    const candidateKey = candidate.evaluate("LS_KEY");
+    assert.notEqual(candidateKey, priorKey);
+    markAndSave(candidate, addedIds[0]);
+    const candidateRaw = storage.getItem(candidateKey);
+    if (closed) {
+      candidate = null;
+      prior = createApp({ storage, html: protectedPriorHtml });
+    }
+
+    // No storage event is delivered: the shipped older writer must recheck at edit/save time.
+    const before = prior.card("water-sprite").dataset.state;
+    await prior.card("water-sprite").dispatch("keydown", { key: "2" });
+    assert.equal(prior.evaluate("saveLocal()"), false);
+    assert.equal(prior.evaluate("protectedStorageBlocked"), true);
+    assert.equal(prior.card("water-sprite").dataset.state, before);
+    assert.equal(storage.getItem(priorKey), priorRaw);
+    assert.equal(storage.getItem(candidateKey), candidateRaw);
+
+    candidate = createApp({ storage });
+    assert.equal(candidate.card(addedIds[0]).dataset.state, "mastered");
+    assert.equal(candidate.card("zee-sprite").dataset.state, "mastered");
+    assert.equal(candidate.card("water-sprite").dataset.state, "not-found");
+    assert.equal(storage.getItem(candidateKey), candidateRaw);
   });
 }
 

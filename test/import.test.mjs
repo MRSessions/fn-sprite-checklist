@@ -2,7 +2,10 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
 
-import { createApp } from "./app-harness.mjs";
+import { createApp, createStorage } from "./app-harness.mjs";
+
+const catalogCount = app => app.evaluate("sprites.length");
+const miniSeasonCount = app => app.evaluate('sprites.filter(sprite => sprite.seasons.includes("c7ms")).length');
 
 test("rejects empty and unrelated backup objects", () => {
   const app = createApp();
@@ -187,7 +190,7 @@ test("imports and exports all 279 prior states while new-season sprites start un
   const currentCards = app.document.querySelectorAll(".sprite-card")
     .filter(card => card.dataset.seasons.split(/\s+/).includes("c7ms"));
   assert.equal(previousIds.length, 279);
-  assert.equal(currentCards.length, 42);
+  assert.equal(currentCards.length, miniSeasonCount(app));
   app.evaluate(`updateSpriteState(document.getElementById(${JSON.stringify(currentCards[0].id)}), "mastered")`);
 
   const input = app.document.getElementById("importFile");
@@ -199,8 +202,8 @@ test("imports and exports all 279 prior states while new-season sprites start un
 
   const saved = JSON.parse(app.localStorage.getItem(app.evaluate("LS_KEY")));
   assert.equal(saved.version, 3);
-  assert.equal(saved.total, 321);
-  assert.equal(Object.keys(saved.states).length, 321);
+  assert.equal(saved.total, catalogCount(app));
+  assert.equal(Object.keys(saved.states).length, catalogCount(app));
   for (const [id, state] of Object.entries(states)) {
     assert.equal(app.card(id).dataset.state, state, `${id} imported its prior state`);
     assert.equal(saved.states[id], state, `${id} saved its prior state`);
@@ -210,7 +213,7 @@ test("imports and exports all 279 prior states while new-season sprites start un
     assert.equal(saved.states[card.id], "not-found");
   }
   assert.equal(app.document.getElementById("collectedCount").textContent, 0);
-  assert.equal(app.document.getElementById("remainingCount").textContent, 42);
+  assert.equal(app.document.getElementById("remainingCount").textContent, miniSeasonCount(app));
 
   await app.document.getElementById("exportFile").dispatch("click");
   assert.equal(app.exportedBlobs.length, 1);
@@ -218,7 +221,7 @@ test("imports and exports all 279 prior states while new-season sprites start un
   assert.equal(exported.version, 3);
   assert.equal(Object.hasOwn(exported, "storageVersion"), false);
   assert.equal(Object.hasOwn(exported, "catalogIds"), false);
-  assert.equal(exported.total, 321);
+  assert.equal(exported.total, catalogCount(app));
   assert.deepEqual(exported.states, saved.states);
   assert.deepEqual(exported.checked, saved.checked);
 
@@ -260,8 +263,8 @@ test("imports and exports all 314 existing states while the seven additions star
 
   const saved = JSON.parse(app.localStorage.getItem(app.evaluate("LS_KEY")));
   assert.equal(saved.version, 3);
-  assert.equal(saved.total, 321);
-  assert.equal(Object.keys(saved.states).length, 321);
+  assert.equal(saved.total, catalogCount(app));
+  assert.equal(Object.keys(saved.states).length, catalogCount(app));
   for (const [id, state] of Object.entries(states)) {
     assert.equal(app.card(id).dataset.state, state, `${id} imports its existing state`);
     assert.equal(saved.states[id], state, `${id} retains its saved state`);
@@ -277,18 +280,80 @@ test("imports and exports all 314 existing states while the seven additions star
   assert.equal(exported.version, 3);
   assert.equal(Object.hasOwn(exported, "storageVersion"), false);
   assert.equal(Object.hasOwn(exported, "catalogIds"), false);
-  assert.equal(exported.total, 321);
+  assert.equal(exported.total, catalogCount(app));
   assert.deepEqual(exported.states, saved.states);
   assert.deepEqual(exported.checked, saved.checked);
 
   const restored = createApp();
   const restoredInput = restored.document.getElementById("importFile");
   restoredInput.files = [{
-    name: "321-sprite-export.json",
+    name: "current-catalog-export.json",
     text: async () => JSON.stringify(exported)
   }];
   await restoredInput.dispatch("change");
   for (const [id, state] of Object.entries(exported.states)) {
     assert.equal(restored.card(id).dataset.state, state, `${id} survives the current export/import round trip`);
   }
+});
+
+test("migrates the actual protected 321-sprite save and intentionally replaces newer marks through imports", async () => {
+  const previousIds = JSON.parse(fs.readFileSync(
+    new URL("./fixtures/2026-11-21-sprite-ids.json", import.meta.url), "utf8"
+  ));
+  const previousHtml = fs.readFileSync(new URL("./fixtures/2026-11-16-index.txt", import.meta.url), "utf8");
+  const storage = createStorage();
+  const previous = createApp({ storage, html: previousHtml });
+  const states = Object.fromEntries(previousIds.map((id, index) => [
+    id, ["not-found", "found", "mastered"][index % 3]
+  ]));
+  assert.equal(previousIds.length, 321);
+  assert.deepEqual(Array.from(previous.evaluate("sprites.map(sprite => sprite.id)")), previousIds);
+  assert.equal(previous.evaluate(`applyData(${JSON.stringify({ version: 3, total: 321, states })}); saveLocal()`), true);
+  const previousKey = previous.evaluate("LS_KEY");
+  const previousRaw = storage.getItem(previousKey);
+  assert.notEqual(previousRaw, null);
+  assert.deepEqual(JSON.parse(previousRaw).states, states);
+  await previous.document.getElementById("exportFile").dispatch("click");
+  const previousExport = JSON.parse(await previous.exportedBlobs[0].text());
+  assert.equal(previousExport.version, 3);
+  assert.equal(previousExport.total, 321);
+
+  const app = createApp({ storage });
+  const key = app.evaluate("LS_KEY");
+  const knownIds = new Set(previousIds);
+  const addedIds = Array.from(app.evaluate("sprites.map(sprite => sprite.id)"))
+    .filter(id => !knownIds.has(id));
+  assert.notEqual(key, previousKey);
+  assert.ok(addedIds.length > 0);
+  for (const [id, state] of Object.entries(states)) {
+    assert.equal(app.card(id).dataset.state, state, `${id} migrates from the real protected producer`);
+  }
+  for (const id of addedIds) assert.equal(app.card(id).dataset.state, "not-found");
+  assert.equal(JSON.parse(storage.getItem(key)).total, catalogCount(app));
+
+  await app.card(addedIds[0]).dispatch("keydown", { key: "3" });
+  assert.equal(app.card(addedIds[0]).dataset.state, "mastered");
+  const input = app.document.getElementById("importFile");
+  input.files = [{ name: "actual-321-backup.json", text: async () => JSON.stringify(previousExport) }];
+  await input.dispatch("change");
+  for (const [id, state] of Object.entries(states)) assert.equal(app.card(id).dataset.state, state);
+  for (const id of addedIds) assert.equal(app.card(id).dataset.state, "not-found", `${id} resets on intentional older import`);
+
+  await app.document.getElementById("exportFile").dispatch("click");
+  const exported = JSON.parse(await app.exportedBlobs[0].text());
+  assert.equal(exported.version, 3);
+  assert.equal(exported.total, catalogCount(app));
+  assert.equal(Object.hasOwn(exported, "storageVersion"), false);
+  assert.equal(Object.hasOwn(exported, "catalogIds"), false);
+  const restored = createApp();
+  await restored.card(previousIds[0]).dispatch("keydown", { key: "3" });
+  await restored.card(addedIds[0]).dispatch("keydown", { key: "3" });
+  assert.equal(exported.states[previousIds[0]], "not-found");
+  assert.equal(exported.states[addedIds[0]], "not-found");
+  const restoredInput = restored.document.getElementById("importFile");
+  restoredInput.files = [{ name: "current-catalog-backup.json", text: async () => JSON.stringify(exported) }];
+  await restoredInput.dispatch("change");
+  assert.deepEqual(JSON.parse(JSON.stringify(restored.evaluate("currentData().states"))), exported.states);
+  assert.doesNotThrow(() => restored.evaluate("readProtectedData(LS_KEY, localStorage.getItem(LS_KEY))"));
+  assert.equal(storage.getItem(previousKey), previousRaw);
 });

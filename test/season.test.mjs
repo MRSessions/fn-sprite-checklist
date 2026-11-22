@@ -11,12 +11,12 @@ test("defaults to the current season and scopes visible cards and stats", () => 
   const visibleCards = app.document.querySelectorAll(".sprite-card").filter(card => !card.hidden);
 
   assert.equal(app.document.getElementById("seasonFilter").value, "c7ms");
-  assert.equal(visibleCards.length, 42);
+  assert.equal(visibleCards.length, 59);
   assert.equal(visibleCards.every(card => card.dataset.seasons.includes("c7ms")), true);
-  assert.equal(app.document.getElementById("remainingCount").textContent, 42);
-  assert.match(app.document.getElementById("filterSummary").innerHTML, /of <b>42<\/b>/);
+  assert.equal(app.document.getElementById("remainingCount").textContent, 59);
+  assert.match(app.document.getElementById("filterSummary").innerHTML, /of <b>59<\/b>/);
   assert.match(app.document.getElementById("filterSummary").innerHTML, /Chapter 7 Mini Season \(Current\)/);
-  assert.equal(app.document.querySelectorAll(".sprite-group").filter(group => !group.hidden).length, 16);
+  assert.equal(app.document.querySelectorAll(".sprite-group").filter(group => !group.hidden).length, 17);
 });
 
 test("recalculates progress for each of the three seasons and all seasons", async () => {
@@ -28,7 +28,7 @@ test("recalculates progress for each of the three seasons and all seasons", asyn
 
   assert.equal(app.document.getElementById("collectedCount").textContent, 1);
   assert.equal(app.document.getElementById("masteredCount").textContent, 0);
-  assert.equal(app.document.getElementById("remainingCount").textContent, 41);
+  assert.equal(app.document.getElementById("remainingCount").textContent, 58);
 
   const seasonFilter = app.document.getElementById("seasonFilter");
   seasonFilter.value = "c7s4";
@@ -50,7 +50,7 @@ test("recalculates progress for each of the three seasons and all seasons", asyn
 
   assert.equal(app.document.getElementById("collectedCount").textContent, 3);
   assert.equal(app.document.getElementById("masteredCount").textContent, 1);
-  assert.equal(app.document.getElementById("remainingCount").textContent, 318);
+  assert.equal(app.document.getElementById("remainingCount").textContent, 335);
 });
 
 test("loads an existing 117-entry save without changing past progress", async () => {
@@ -81,14 +81,18 @@ test("loads an existing 117-entry save without changing past progress", async ()
   assert.equal(expandedSave.states["jackrabbit-sprite"], "not-found");
 });
 
-test("preserves all 314 existing sprite IDs, order, and saved states when adding seven releases", () => {
+test("preserves all 321 existing sprite IDs, order, and saved states when adding 17 releases", () => {
   const previousIds = JSON.parse(fs.readFileSync(
-    new URL("./fixtures/2026-11-14-sprite-ids.json", import.meta.url), "utf8"
+    new URL("./fixtures/2026-11-21-sprite-ids.json", import.meta.url), "utf8"
   ));
   const addedIds = [
-    "squiplash-sprite", "fortune-squiplash-sprite", "cursed-squiplash-sprite",
-    "mini-miku-sprite", "fortune-mini-miku-sprite", "cursed-mini-miku-sprite",
-    "zee-sprite"
+    "sir-oscar-the-second-sprite", "fortune-sir-oscar-the-second-sprite",
+    "cursed-sir-oscar-the-second-sprite", "gold-sir-oscar-the-second-sprite",
+    "gold-squiplash-sprite", "gold-mini-miku-sprite", "gold-halfpeel-d-sprite",
+    "gold-re-pete-sprite", "gold-barry-o-fish-sprite", "gold-chester-sprite",
+    "gold-exmarks-sprite", "gold-wayfinder-sprite", "gold-kelper-sprite",
+    "gold-lil-squibbly-sprite", "gold-lil-flacko-sprite",
+    "gold-lil-uzi-vert-jr-sprite", "gold-plundarrgh-sprite"
   ];
   const states = Object.fromEntries(previousIds.map((id, index) => [
     id, ["not-found", "found", "mastered"][index % 3]
@@ -99,11 +103,11 @@ test("preserves all 314 existing sprite IDs, order, and saved states when adding
   const app = createApp({ storage: { [SAVE_KEY]: JSON.stringify({ version: 3, states }) } });
   const currentIds = Array.from(app.evaluate("sprites.map(sprite => sprite.id)"));
 
-  assert.equal(previousIds.length, 314);
+  assert.equal(previousIds.length, 321);
   assert.deepEqual(currentIds.filter(id => previousIds.includes(id)), previousIds);
   assert.deepEqual(currentIds.filter(id => !previousIds.includes(id)), addedIds);
   const expandedSave = JSON.parse(app.localStorage.getItem(app.evaluate("LS_KEY")));
-  assert.equal(Object.keys(expandedSave.states).length, 321);
+  assert.equal(Object.keys(expandedSave.states).length, 338);
   assert.equal(app.evaluate("LEGACY_LS_KEY"), SAVE_KEY);
   assert.match(app.evaluate("LS_KEY"), /^fortnite-sprite-checklist:protected:v1:[a-f0-9]{16}$/);
   assert.equal(expandedSave.version, 3);
@@ -185,14 +189,14 @@ test("loads legacy checked saves without moving old progress into the new season
   const expandedSave = JSON.parse(app.localStorage.getItem(app.evaluate("LS_KEY")));
 
   assert.equal(expandedSave.version, 3);
-  assert.equal(Object.keys(expandedSave.states).length, 321);
+  assert.equal(Object.keys(expandedSave.states).length, 338);
   for (const [id, collected] of Object.entries(checked)) {
     const expected = collected ? "found" : "not-found";
     assert.equal(app.card(id).dataset.state, expected, `${id} retains its legacy checked value`);
     assert.equal(expandedSave.states[id], expected);
   }
   const currentCards = app.document.querySelectorAll(".sprite-card").filter(card => card.dataset.seasons.includes("c7ms"));
-  assert.equal(currentCards.length, 42);
+  assert.equal(currentCards.length, 59);
   assert.equal(currentCards.every(card => card.dataset.state === "not-found"), true);
   assert.equal(app.document.getElementById("collectedCount").textContent, 0);
 
@@ -209,7 +213,7 @@ test("supports a sprite tagged for more than one season", () => {
   app.evaluate("updateProgress(); applyFilters()");
 
   assert.equal(water.hidden, false);
-  assert.equal(app.document.getElementById("remainingCount").textContent, 43);
+  assert.equal(app.document.getElementById("remainingCount").textContent, 60);
 });
 
 test("exposes the season selector with an accessible label", () => {

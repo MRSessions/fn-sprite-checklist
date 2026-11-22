@@ -4,6 +4,9 @@ import test from "node:test";
 
 import { createApp, createStorage } from "./app-harness.mjs";
 
+const catalogCount = app => app.evaluate("sprites.length");
+const miniSeasonCount = app => app.evaluate('sprites.filter(sprite => sprite.seasons.includes("c7ms")).length');
+
 function replacementData(app, states = {}) {
   const data = JSON.parse(JSON.stringify(app.evaluate("storageData()")));
   data.states = Object.fromEntries(data.catalogIds.map(id => [id, states[id] ?? "not-found"]));
@@ -73,7 +76,7 @@ test("syncs complete protected snapshots of 279 historical states and mixed-seas
   const currentCards = app.document.querySelectorAll(".sprite-card")
     .filter(card => card.dataset.seasons.split(/\s+/).includes("c7ms"));
   assert.equal(previousIds.length, 279);
-  assert.equal(currentCards.length, 42);
+  assert.equal(currentCards.length, miniSeasonCount(app));
   app.evaluate(`updateSpriteState(document.getElementById(${JSON.stringify(currentCards[0].id)}), "mastered")`);
 
   await receiveReplacement(app, replacementData(app, states));
@@ -84,7 +87,7 @@ test("syncs complete protected snapshots of 279 historical states and mixed-seas
   assert.equal(currentCards.every(card => card.dataset.state === "not-found"), true);
   assert.equal(app.document.getElementById("seasonFilter").value, "c7ms");
   assert.equal(app.document.getElementById("collectedCount").textContent, 0);
-  assert.equal(app.document.getElementById("remainingCount").textContent, 42);
+  assert.equal(app.document.getElementById("remainingCount").textContent, miniSeasonCount(app));
 
   const mixedStates = {
     ...states,
@@ -98,14 +101,14 @@ test("syncs complete protected snapshots of 279 historical states and mixed-seas
   }
   assert.equal(app.document.getElementById("collectedCount").textContent, 2);
   assert.equal(app.document.getElementById("masteredCount").textContent, 1);
-  assert.equal(app.document.getElementById("remainingCount").textContent, 40);
+  assert.equal(app.document.getElementById("remainingCount").textContent, miniSeasonCount(app) - 2);
 
   const seasonFilter = app.document.getElementById("seasonFilter");
   seasonFilter.value = "all";
   await seasonFilter.dispatch("change");
   assert.equal(app.document.getElementById("collectedCount").textContent, 188);
   assert.equal(app.document.getElementById("masteredCount").textContent, 94);
-  assert.equal(app.document.getElementById("remainingCount").textContent, 133);
+  assert.equal(app.document.getElementById("remainingCount").textContent, catalogCount(app) - 188);
 });
 
 test("syncs a complete protected snapshot of 314 existing states without collecting the seven additions", async () => {
@@ -132,8 +135,8 @@ test("syncs a complete protected snapshot of 314 existing states without collect
   }
   const sharedSave = JSON.parse(JSON.stringify(app.evaluate("currentData()")));
   assert.equal(sharedSave.version, 3);
-  assert.equal(sharedSave.total, 321);
-  assert.equal(Object.keys(sharedSave.states).length, 321);
+  assert.equal(sharedSave.total, catalogCount(app));
+  assert.equal(Object.keys(sharedSave.states).length, catalogCount(app));
   for (const [id, state] of Object.entries(states)) {
     assert.equal(sharedSave.states[id], state, `${id} remains in the shared save`);
   }
@@ -182,8 +185,8 @@ test("same-catalog tabs replace explicit not-found states and scoped or All rese
   await receiveSharedSave(first, storage);
   const cleared = JSON.parse(storage.getItem(key));
   assert.equal(cleared.storageVersion, 1);
-  assert.equal(cleared.total, 321);
-  assert.equal(cleared.catalogIds.length, 321);
+  assert.equal(cleared.total, catalogCount(first));
+  assert.equal(cleared.catalogIds.length, catalogCount(first));
   assert.equal(Object.values(cleared.states).every(state => state === "not-found"), true);
   assert.equal(Object.values(cleared.checked).every(checked => checked === false), true);
   for (const app of [first, second]) {
@@ -257,8 +260,8 @@ test("same-catalog tabs replace imports, block missing protected saves, and hono
   }
   const empty = JSON.parse(storage.getItem(key));
   assert.equal(empty.storageVersion, 1);
-  assert.equal(empty.total, 321);
-  assert.equal(empty.catalogIds.length, 321);
+  assert.equal(empty.total, catalogCount(first));
+  assert.equal(empty.catalogIds.length, catalogCount(first));
   assert.equal(Object.values(empty.states).every(state => state === "not-found"), true);
   assert.notEqual(storage.getItem(markerKey), null);
   assert.notEqual(storage.getItem(catalogMarkerKey), null);
@@ -268,4 +271,59 @@ test("same-catalog tabs replace imports, block missing protected saves, and hono
   assert.equal(second.card("zee-sprite").dataset.state, "found");
   assert.equal(second.card("water-sprite").dataset.state, "not-found");
   assert.equal(JSON.parse(storage.getItem(key)).states["zee-sprite"], "found");
+});
+
+test("Mini and All resets survive reload without resurrecting the actual protected 321-sprite save", async () => {
+  const previousIds = JSON.parse(fs.readFileSync(
+    new URL("./fixtures/2026-11-21-sprite-ids.json", import.meta.url), "utf8"
+  ));
+  const previousHtml = fs.readFileSync(new URL("./fixtures/2026-11-16-index.txt", import.meta.url), "utf8");
+  const storage = createStorage();
+  const previous = createApp({ storage, html: previousHtml });
+  const states = Object.fromEntries(previousIds.map((id, index) => [
+    id, ["not-found", "found", "mastered"][index % 3]
+  ]));
+  states["zee-sprite"] = "mastered";
+  states["jackrabbit-sprite"] = "mastered";
+  states["water-sprite"] = "mastered";
+  assert.equal(previousIds.length, 321);
+  assert.deepEqual(Array.from(previous.evaluate("sprites.map(sprite => sprite.id)")), previousIds);
+  assert.equal(previous.evaluate(`applyData(${JSON.stringify({ version: 3, total: 321, states })}); saveLocal()`), true);
+  const previousKey = previous.evaluate("LS_KEY");
+  const previousRaw = storage.getItem(previousKey);
+  assert.notEqual(previousRaw, null);
+
+  const app = createApp({ storage });
+  const key = app.evaluate("LS_KEY");
+  const knownIds = new Set(previousIds);
+  const addedIds = Array.from(app.evaluate("sprites.map(sprite => sprite.id)"))
+    .filter(id => !knownIds.has(id));
+  const miniIds = Array.from(app.evaluate('sprites.filter(sprite => sprite.seasons.includes("c7ms")).map(sprite => sprite.id)'));
+  assert.notEqual(key, previousKey);
+  assert.ok(addedIds.length > 0);
+  for (const [id, state] of Object.entries(states)) assert.equal(app.card(id).dataset.state, state);
+  for (const id of addedIds) assert.equal(app.card(id).dataset.state, "not-found");
+  await app.card(addedIds[0]).dispatch("keydown", { key: "3" });
+  assert.equal(app.document.getElementById("seasonFilter").value, "c7ms");
+  await app.document.getElementById("resetAll").dispatch("click");
+  for (const id of miniIds) assert.equal(app.card(id).dataset.state, "not-found");
+  assert.equal(app.card("jackrabbit-sprite").dataset.state, "mastered");
+  assert.equal(app.card("water-sprite").dataset.state, "mastered");
+  assert.equal(storage.getItem(previousKey), previousRaw);
+
+  const reloaded = createApp({ storage });
+  assert.equal(reloaded.evaluate("LS_KEY"), key);
+  for (const id of miniIds) assert.equal(reloaded.card(id).dataset.state, "not-found", `${id} stays reset after reload`);
+  assert.equal(reloaded.card("jackrabbit-sprite").dataset.state, "mastered");
+  assert.equal(reloaded.card("water-sprite").dataset.state, "mastered");
+  const season = reloaded.document.getElementById("seasonFilter");
+  season.value = "all";
+  await season.dispatch("change");
+  await reloaded.document.getElementById("resetAll").dispatch("click");
+  const afterAllReset = createApp({ storage });
+  assert.equal(afterAllReset.document.querySelectorAll(".sprite-card").every(card => card.dataset.state === "not-found"), true);
+  assert.equal(Object.values(JSON.parse(storage.getItem(key)).states).every(state => state === "not-found"), true);
+  assert.doesNotThrow(() => afterAllReset.evaluate("readProtectedData(LS_KEY, localStorage.getItem(LS_KEY))"));
+  assert.equal(storage.getItem(previousKey), previousRaw);
+  assert.equal(JSON.parse(previousRaw).states["zee-sprite"], "mastered");
 });
