@@ -251,8 +251,9 @@ test("a protected key with the wrong manifest fingerprint blocks legacy fallback
 
 test("only a dominating older protected catalog migrates, with full replacement and no union", () => {
   const ids = catalogIds();
-  const olderIds = ids.slice(0, 10);
-  const newerIds = ids.slice(0, 15);
+  const historicalIds = Array.from(createApp().evaluate('sprites.filter(sprite => sprite.seasons.includes("c7ms")).map(sprite => sprite.id)'));
+  const olderIds = historicalIds.slice(0, 10);
+  const newerIds = historicalIds.slice(0, 15);
   const olderRaw = JSON.stringify(record(olderIds, { "zee-sprite": "mastered" }));
   const newerRaw = JSON.stringify(record(newerIds, { "squiplash-sprite": "found" }));
   const storage = createStorage({ [keyFor(olderIds)]: olderRaw, [keyFor(newerIds)]: newerRaw });

@@ -10,17 +10,18 @@ test("defaults to the current season and scopes visible cards and stats", () => 
   const app = createApp();
   const visibleCards = app.document.querySelectorAll(".sprite-card").filter(card => !card.hidden);
 
-  assert.equal(app.document.getElementById("seasonFilter").value, "c7ms");
-  assert.equal(visibleCards.length, 59);
-  assert.equal(visibleCards.every(card => card.dataset.seasons.includes("c7ms")), true);
-  assert.equal(app.document.getElementById("remainingCount").textContent, 59);
-  assert.match(app.document.getElementById("filterSummary").innerHTML, /of <b>59<\/b>/);
-  assert.match(app.document.getElementById("filterSummary").innerHTML, /Chapter 7 Mini Season \(Current\)/);
-  assert.equal(app.document.querySelectorAll(".sprite-group").filter(group => !group.hidden).length, 17);
+  assert.equal(app.document.getElementById("seasonFilter").value, "c8s1");
+  assert.equal(visibleCards.length, 21);
+  assert.equal(visibleCards.every(card => card.dataset.seasons.includes("c8s1")), true);
+  assert.equal(app.document.getElementById("remainingCount").textContent, 21);
+  assert.match(app.document.getElementById("filterSummary").innerHTML, /of <b>21<\/b>/);
+  assert.match(app.document.getElementById("filterSummary").innerHTML, /Infinite Season 1 \(Current\)/);
+  assert.equal(app.document.querySelectorAll(".sprite-group").filter(group => !group.hidden).length, 10);
 });
 
-test("recalculates progress for each of the three seasons and all seasons", async () => {
+test("recalculates progress for the original three seasons and all seasons", async () => {
   const app = createApp();
+  app.document.getElementById("seasonFilter").value = "c7ms";
   app.evaluate(`updateSpriteState(document.getElementById("halfpeel-d-sprite"), "found");
     updateSpriteState(document.getElementById("jackrabbit-sprite"), "found");
     updateSpriteState(document.getElementById("water-sprite"), "mastered");
@@ -50,7 +51,7 @@ test("recalculates progress for each of the three seasons and all seasons", asyn
 
   assert.equal(app.document.getElementById("collectedCount").textContent, 3);
   assert.equal(app.document.getElementById("masteredCount").textContent, 1);
-  assert.equal(app.document.getElementById("remainingCount").textContent, 335);
+  assert.equal(app.document.getElementById("remainingCount").textContent, 356);
 });
 
 test("loads an existing 117-entry save without changing past progress", async () => {
@@ -105,9 +106,9 @@ test("preserves all 321 existing sprite IDs, order, and saved states when adding
 
   assert.equal(previousIds.length, 321);
   assert.deepEqual(currentIds.filter(id => previousIds.includes(id)), previousIds);
-  assert.deepEqual(currentIds.filter(id => !previousIds.includes(id)), addedIds);
+  assert.deepEqual(currentIds.filter(id => !previousIds.includes(id) && !app.card(id).dataset.seasons.includes("c8s1")), addedIds);
   const expandedSave = JSON.parse(app.localStorage.getItem(app.evaluate("LS_KEY")));
-  assert.equal(Object.keys(expandedSave.states).length, 338);
+  assert.equal(Object.keys(expandedSave.states).length, 359);
   assert.equal(app.evaluate("LEGACY_LS_KEY"), SAVE_KEY);
   assert.match(app.evaluate("LS_KEY"), /^fortnite-sprite-checklist:protected:v1:[a-f0-9]{16}$/);
   assert.equal(expandedSave.version, 3);
@@ -127,7 +128,7 @@ test("preserves all 321 existing sprite IDs, order, and saved states when adding
   }
 });
 
-test("reset isolates each of the three seasons while all seasons clears everything", async () => {
+test("reset isolates each of the original three seasons while all seasons clears everything", async () => {
   const prompts = [];
   const app = createApp({
     confirm(message) {
@@ -140,6 +141,7 @@ test("reset isolates each of the three seasons while all seasons clears everythi
     updateSpriteState(document.getElementById("water-sprite"), "mastered");
     updateProgress()`);
 
+  app.document.getElementById("seasonFilter").value = "c7ms";
   await app.document.getElementById("resetAll").dispatch("click");
 
   assert.equal(app.card("halfpeel-d-sprite").dataset.state, "not-found");
@@ -189,7 +191,7 @@ test("loads legacy checked saves without moving old progress into the new season
   const expandedSave = JSON.parse(app.localStorage.getItem(app.evaluate("LS_KEY")));
 
   assert.equal(expandedSave.version, 3);
-  assert.equal(Object.keys(expandedSave.states).length, 338);
+  assert.equal(Object.keys(expandedSave.states).length, 359);
   for (const [id, collected] of Object.entries(checked)) {
     const expected = collected ? "found" : "not-found";
     assert.equal(app.card(id).dataset.state, expected, `${id} retains its legacy checked value`);
@@ -207,6 +209,7 @@ test("loads legacy checked saves without moving old progress into the new season
 
 test("supports a sprite tagged for more than one season", () => {
   const app = createApp();
+  app.document.getElementById("seasonFilter").value = "c7ms";
   const water = app.card("water-sprite");
   water.dataset.seasons = "c7s3 c7ms";
 
@@ -220,7 +223,7 @@ test("exposes the season selector with an accessible label", () => {
   const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
 
   assert.match(html, /<select id="seasonFilter"[^>]+aria-label="Filter by season">/);
-  assert.match(html, /Chapter 7 Mini Season \(Current\)/);
+  assert.match(html, /<option value="c7ms">Chapter 7 Mini Season<\/option>/);
   assert.match(html, /<option value="c7s4">Chapter 7 Season 4<\/option>/);
   assert.match(html, /<option value="c7s3">Chapter 7 Season 3<\/option>/);
   assert.match(html, /<option value="all">All seasons<\/option>/);

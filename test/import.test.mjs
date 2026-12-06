@@ -187,6 +187,7 @@ test("imports and exports all 279 prior states while new-season sprites start un
     id, ["not-found", "found", "mastered"][index % 3]
   ]));
   const app = createApp();
+  app.document.getElementById("seasonFilter").value = "c7ms";
   const currentCards = app.document.querySelectorAll(".sprite-card")
     .filter(card => card.dataset.seasons.split(/\s+/).includes("c7ms"));
   assert.equal(previousIds.length, 279);

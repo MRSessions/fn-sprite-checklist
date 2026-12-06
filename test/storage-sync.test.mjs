@@ -73,6 +73,7 @@ test("syncs complete protected snapshots of 279 historical states and mixed-seas
     id, ["not-found", "found", "mastered"][index % 3]
   ]));
   const app = createApp();
+  app.document.getElementById("seasonFilter").value = "c7ms";
   const currentCards = app.document.querySelectorAll(".sprite-card")
     .filter(card => card.dataset.seasons.split(/\s+/).includes("c7ms"));
   assert.equal(previousIds.length, 279);
@@ -123,6 +124,7 @@ test("syncs a complete protected snapshot of 314 existing states without collect
     id, ["not-found", "found", "mastered"][index % 3]
   ]));
   const app = createApp();
+  app.document.getElementById("seasonFilter").value = "c7ms";
   assert.equal(previousIds.length, 314);
   for (const id of addedIds) {
     app.evaluate(`updateSpriteState(document.getElementById(${JSON.stringify(id)}), "mastered")`);
@@ -294,6 +296,7 @@ test("Mini and All resets survive reload without resurrecting the actual protect
   assert.notEqual(previousRaw, null);
 
   const app = createApp({ storage });
+  app.document.getElementById("seasonFilter").value = "c7ms";
   const key = app.evaluate("LS_KEY");
   const knownIds = new Set(previousIds);
   const addedIds = Array.from(app.evaluate("sprites.map(sprite => sprite.id)"))
@@ -303,7 +306,7 @@ test("Mini and All resets survive reload without resurrecting the actual protect
   assert.ok(addedIds.length > 0);
   for (const [id, state] of Object.entries(states)) assert.equal(app.card(id).dataset.state, state);
   for (const id of addedIds) assert.equal(app.card(id).dataset.state, "not-found");
-  await app.card(addedIds[0]).dispatch("keydown", { key: "3" });
+  await app.card(addedIds.find(id => miniIds.includes(id))).dispatch("keydown", { key: "3" });
   assert.equal(app.document.getElementById("seasonFilter").value, "c7ms");
   await app.document.getElementById("resetAll").dispatch("click");
   for (const id of miniIds) assert.equal(app.card(id).dataset.state, "not-found");

@@ -1,0 +1,2069 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Fortnite Sprite Checklist</title>
+  <meta name="description" content="Track collected Fortnite sprites by season with a browser-saved checklist for Not Found, Found, and Mastered progress." />
+  <meta property="og:title" content="Fortnite Sprite Checklist" />
+  <meta property="og:description" content="Track collected Fortnite sprites by season with a browser-saved checklist for Not Found, Found, and Mastered progress." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="theme-color" content="#07101a" />
+  <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="%2307101a"/><circle cx="32" cy="32" r="21" fill="%2300d7df"/><path d="M22 34l7 7 15-18" fill="none" stroke="%23061018" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>' />
+  <link rel="preload" as="image" href="sprites/jackrabbit-sprite.webp" fetchpriority="high" />
+  <link rel="preload" as="image" href="sprites/gold-jackrabbit-sprite.webp" fetchpriority="high" />
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      color-scheme: dark;
+      --bg: #061b20;
+      --panel: #070d1c;
+      --panel-strong: #0b1424;
+      --tile: #242c3b;
+      --line: rgba(144, 224, 232, .14);
+      --text: #f4fbff;
+      --muted: #a9c3cf;
+      --faint: #78909d;
+      --cyan: #66eaf3;
+      --green: #a9fb67;
+      --yellow: #dfffa8;
+      --red: #ff637d;
+      --shadow: 0 18px 48px rgba(0,0,0,.28);
+    }
+    body {
+      margin: 0;
+      width: 100%;
+      min-height: 100vh;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(0,215,223,.16), transparent 34rem),
+        radial-gradient(circle at top right, rgba(87,255,122,.12), transparent 32rem),
+        linear-gradient(145deg, #07101a, #102130 52%, #05090f);
+      color: var(--text);
+      padding: 10px 6px 18px;
+      overflow-x: hidden;
+    }
+    .app {
+      width: min(100%, 1180px);
+      display: grid;
+      gap: 16px;
+      margin: 0 auto;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 16px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+    }
+    .title {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-width: min(100%, 420px);
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(26px, 4vw, 33px);
+      line-height: 1.05;
+      letter-spacing: 0;
+    }
+    .subtitle,
+    .status {
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+    .status {
+      width: 100%;
+      margin-top: 12px;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: flex-end;
+      padding-top: 26px;
+    }
+    button {
+      border: 0;
+      border-radius: 999px;
+      min-height: 36px;
+      padding: 0 14px;
+      font-weight: 800;
+      color: #061018;
+      background: var(--cyan);
+      cursor: pointer;
+      box-shadow: none;
+      transition: transform .12s ease, filter .12s ease;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    button.action-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .action-icon {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      stroke-width: 2.4;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: 0 0 auto;
+    }
+    button:hover { transform: translateY(-1px); filter: brightness(1.08); }
+    button:disabled {
+      cursor: not-allowed;
+      opacity: .48;
+      transform: none;
+      filter: none;
+    }
+    button:focus-visible,
+    .site-counter:focus-visible {
+      outline: 4px solid var(--yellow);
+      outline-offset: 3px;
+    }
+    button.secondary { background: #f4f6f8; box-shadow: none; }
+    button.is-active {
+      background: var(--green);
+      color: #061018;
+    }
+    button.danger { background: var(--red); color: #061018; box-shadow: none; }
+    input[type="file"] { display: none; }
+    .overview {
+      display: grid;
+      gap: 16px;
+      padding: 16px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+    }
+    .overview-controls {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(252px, auto) minmax(172px, auto);
+      gap: 12px;
+      align-items: center;
+    }
+    .search {
+      position: relative;
+      min-width: 0;
+    }
+    .search svg {
+      position: absolute;
+      left: 17px;
+      top: 50%;
+      width: 19px;
+      height: 19px;
+      color: #9beefe;
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+    .search label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+    .search input,
+    .season-select,
+    .status-select {
+      width: 100%;
+      min-width: 0;
+      height: 46px;
+      border: 1px solid rgba(144,224,232,.15);
+      border-radius: 17px;
+      color: var(--text);
+      background: #050b17;
+      font: inherit;
+      font-weight: 800;
+      outline: none;
+    }
+    .search input {
+      padding: 0 16px 0 48px;
+    }
+    .search input:focus,
+    .season-select:focus,
+    .status-select:focus {
+      border-color: rgba(102,234,243,.78);
+      box-shadow: 0 0 0 3px rgba(102,234,243,.14);
+    }
+    .search input::placeholder { color: var(--faint); }
+    .season-select-wrap,
+    .status-select-wrap {
+      position: relative;
+    }
+    .season-select-wrap {
+      min-width: 252px;
+    }
+    .status-select-wrap {
+      min-width: 176px;
+    }
+    .status-select-wrap::before {
+      content: "";
+      position: absolute;
+      left: 17px;
+      top: 50%;
+      width: 18px;
+      height: 18px;
+      transform: translateY(-50%);
+      background: currentColor;
+      color: #9beefe;
+      clip-path: polygon(8% 10%, 92% 10%, 60% 48%, 60% 90%, 40% 78%, 40% 48%);
+      pointer-events: none;
+    }
+    .season-select,
+    .status-select {
+      appearance: none;
+      cursor: pointer;
+    }
+    .season-select {
+      padding: 0 38px 0 14px;
+    }
+    .status-select {
+      padding: 0 38px 0 44px;
+    }
+    .season-select-wrap::after,
+    .status-select-wrap::after {
+      content: "";
+      position: absolute;
+      right: 18px;
+      top: 50%;
+      width: 7px;
+      height: 7px;
+      border-right: 2px solid var(--text);
+      border-bottom: 2px solid var(--text);
+      transform: translateY(-65%) rotate(45deg);
+      pointer-events: none;
+    }
+    .progress-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) repeat(4, 108px);
+      gap: 12px;
+      align-items: center;
+    }
+    .filter-summary {
+      margin: -4px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+    .bar {
+      min-width: 0;
+      height: 16px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #252c38;
+    }
+    .fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--cyan), var(--green)); transition: width .18s ease; }
+    .stat-tile {
+      display: grid;
+      place-items: center;
+      min-height: 64px;
+      padding: 10px 12px;
+      background: var(--tile);
+      border: 1px solid rgba(255,255,255,.04);
+      border-radius: 15px;
+      color: var(--muted);
+      text-align: center;
+    }
+    button.stat-tile {
+      border-radius: 15px;
+      font: inherit;
+    }
+    button.stat-tile:hover {
+      filter: none;
+      border-color: rgba(102,234,243,.48);
+      transform: translateY(-1px);
+    }
+    button.stat-tile.is-active {
+      background: #314056;
+      border-color: rgba(102,234,243,.7);
+      color: var(--text);
+    }
+    .stat-value {
+      color: #a8f7ff;
+      font-size: 22px;
+      font-weight: 950;
+      line-height: 1;
+    }
+    .stat-tile:nth-child(3) .stat-value { color: var(--yellow); }
+    .stat-tile:nth-child(4) .stat-value { color: var(--red); }
+    .stat-tile:nth-child(5) .stat-value { color: var(--text); }
+    .stat-label {
+      margin-top: 5px;
+      font-size: 14px;
+      line-height: 1;
+    }
+    .key {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 18px;
+      padding: 12px 16px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.4;
+    }
+    .key-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      align-items: center;
+      min-width: 0;
+      min-inline-size: 0;
+    }
+    .key-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 26px;
+    }
+    .key-mark {
+      position: relative;
+      display: inline-grid;
+      place-items: center;
+      width: 22px;
+      height: 22px;
+      border: 3px solid rgba(255,255,255,.32);
+      border-radius: 50%;
+      background: transparent;
+    }
+    .key-mark.is-found {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+    .key-mark.is-mastered {
+      border-color: var(--green);
+      color: var(--green);
+    }
+    .key-mark.is-found::after {
+      content: "✓";
+      font-size: 19px;
+      font-weight: 1000;
+      line-height: 1;
+    }
+    .key-mark.is-mastered::after {
+      content: "♛";
+      font-size: 18px;
+      font-weight: 1000;
+      line-height: 1;
+    }
+    .key-instructions {
+      margin: 0;
+      color: var(--muted);
+    }
+    .key-instructions kbd {
+      display: inline-block;
+      min-width: 1.7em;
+      padding: 1px 5px;
+      border: 1px solid rgba(255,255,255,.24);
+      border-radius: 5px;
+      color: var(--text);
+      background: #101b2b;
+      font: inherit;
+      text-align: center;
+    }
+    .sprite-groups {
+      display: grid;
+      gap: 22px;
+    }
+    .sprite-group {
+      display: grid;
+      gap: 14px;
+      padding: 16px;
+      background: rgba(0,0,0,.16);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+    }
+    .sprite-group[hidden],
+    .sprite-card[hidden] {
+      display: none;
+    }
+    .empty-results {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin: 0;
+      padding: 18px;
+      color: var(--muted);
+      text-align: center;
+      background: rgba(0,0,0,.16);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+    }
+    .empty-results[hidden] {
+      display: none;
+    }
+    .empty-results button {
+      flex: 0 0 auto;
+    }
+    .sprite-group-title {
+      margin: 0;
+      color: #dffcff;
+      font-size: 18px;
+      font-weight: 950;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+    .sprite-group-count {
+      color: var(--muted);
+      font-size: .82em;
+      font-weight: 800;
+    }
+    .sprite-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      align-items: stretch;
+    }
+    .sprite-card {
+      position: relative;
+      display: grid;
+      grid-template-rows: 154px auto;
+      gap: 16px;
+      min-height: 256px;
+      width: 100%;
+      padding: 16px;
+      color: var(--text);
+      text-align: left;
+      background: #0b1522;
+      border: 1px solid rgba(144,224,232,.16);
+      border-radius: 22px;
+      box-shadow: none;
+      overflow: hidden;
+    }
+    .sprite-card:hover {
+      transform: translateY(-2px);
+      filter: none;
+      border-color: rgba(102,234,243,.48);
+      box-shadow: 0 18px 44px rgba(0,0,0,.24), 0 0 0 1px rgba(102,234,243,.08);
+    }
+    .sprite-card:focus-visible {
+      outline: 4px solid var(--yellow);
+      outline-offset: 2px;
+    }
+    .sprite-card.is-found {
+      border-color: rgba(80,255,125,.62);
+      background:
+        radial-gradient(circle at 50% 10%, rgba(80,255,125,.16), transparent 42%),
+        linear-gradient(180deg, rgba(8,22,29,.98), rgba(14,52,31,.92));
+    }
+    .sprite-card.is-mastered {
+      border-color: rgba(255,228,93,.68);
+      background:
+        radial-gradient(circle at 50% 10%, rgba(255,228,93,.18), transparent 44%),
+        linear-gradient(180deg, rgba(28,24,10,.98), rgba(58,45,13,.92));
+    }
+    .sprite-art {
+      display: grid;
+      place-items: center;
+      min-height: 0;
+      padding: 10px;
+      background: #0d1b29;
+      border: 1px solid rgba(144,224,232,.14);
+      border-radius: 20px;
+    }
+    .sprite-card.is-found .sprite-art {
+      background:
+        radial-gradient(circle at center, rgba(80,255,125,.12), transparent 58%),
+        #0d1b29;
+      border-color: rgba(80,255,125,.18);
+    }
+    .sprite-card.is-mastered .sprite-art {
+      background:
+        radial-gradient(circle at center, rgba(255,228,93,.14), transparent 58%),
+        #0d1b29;
+      border-color: rgba(255,228,93,.2);
+    }
+    .sprite-art img {
+      display: block;
+      width: min(100%, 132px);
+      height: auto;
+      max-height: 132px;
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+      filter: drop-shadow(0 14px 18px rgba(0,0,0,.32));
+      pointer-events: none;
+    }
+    .sprite-art.is-missing {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.2;
+      text-align: center;
+    }
+    .sprite-info {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+    }
+    .sprite-name {
+      color: #f4fbff;
+      font-size: 17px;
+      font-weight: 950;
+      line-height: 1.15;
+      overflow-wrap: anywhere;
+    }
+    .sprite-state {
+      display: grid;
+      place-items: center;
+      width: 22px;
+      height: 22px;
+      border: 2px solid #5f748c;
+      border-radius: 50%;
+      background: transparent;
+      color: transparent;
+      font-size: 15px;
+      font-weight: 1000;
+      line-height: 1;
+      box-shadow: none;
+    }
+    .sprite-card.is-found .sprite-state {
+      background: transparent;
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+    .sprite-card.is-mastered .sprite-state {
+      background: transparent;
+      border-color: var(--green);
+      color: var(--green);
+      font-size: 14px;
+    }
+    .disclaimers {
+      padding: 12px 14px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      color: #c9ddeb;
+      font-size: 12px;
+      line-height: 1.5;
+      box-shadow: 0 10px 32px rgba(0,0,0,.25);
+    }
+    .disclaimers p { margin: 0 0 6px 0; }
+    .disclaimers p:last-child { margin-bottom: 0; }
+    .disclaimers strong { color: #f4fbff; }
+    .disclaimers a { color: #8ef6ff; }
+    .site-footer {
+      display: flex;
+      justify-content: center;
+      padding: 4px 0 2px;
+    }
+    .site-counter {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 20px;
+      color: var(--muted);
+      font-size: 11px;
+      text-decoration: none;
+      opacity: .78;
+      transition: opacity .12s ease;
+    }
+    .site-counter:hover,
+    .site-counter:focus-visible { opacity: 1; }
+    .site-counter img {
+      display: block;
+      max-width: 100%;
+      height: 20px;
+    }
+    .site-counter img:not([src]),
+    .site-counter img.is-hidden { display: none; }
+    body.compact-mode {
+      padding: 6px;
+    }
+    body.compact-mode .app {
+      width: min(100%, 1180px);
+      gap: 8px;
+    }
+    body.compact-mode .toolbar,
+    body.compact-mode .overview,
+    body.compact-mode .sprite-group {
+      border-radius: 10px;
+      box-shadow: none;
+    }
+    body.compact-mode .toolbar {
+      align-items: center;
+      gap: 8px;
+      padding: 8px;
+    }
+    body.compact-mode .title {
+      gap: 0;
+      min-width: 0;
+    }
+    body.compact-mode h1 {
+      font-size: 20px;
+      line-height: 1.1;
+    }
+    body.compact-mode .subtitle,
+    body.compact-mode .status,
+    body.compact-mode .key,
+    body.compact-mode .disclaimers,
+    body.compact-mode .site-footer {
+      display: none;
+    }
+    body.compact-mode .actions {
+      gap: 6px;
+      padding-top: 0;
+    }
+    body.compact-mode button {
+      min-height: 30px;
+      padding-inline: 10px;
+      font-size: 12px;
+    }
+    body.compact-mode .action-icon {
+      width: 14px;
+      height: 14px;
+    }
+    body.compact-mode .overview {
+      gap: 8px;
+      padding: 8px;
+    }
+    body.compact-mode .overview-controls {
+      grid-template-columns: minmax(0, 1fr) 218px 148px;
+      gap: 8px;
+    }
+    body.compact-mode .search input,
+    body.compact-mode .season-select,
+    body.compact-mode .status-select {
+      height: 34px;
+      border-radius: 9px;
+      font-size: 13px;
+    }
+    body.compact-mode .search svg {
+      left: 11px;
+      width: 15px;
+      height: 15px;
+    }
+    body.compact-mode .search input {
+      padding-left: 34px;
+    }
+    body.compact-mode .season-select-wrap,
+    body.compact-mode .status-select-wrap {
+      min-width: 0;
+    }
+    body.compact-mode .status-select-wrap::before {
+      left: 11px;
+      width: 14px;
+      height: 14px;
+    }
+    body.compact-mode .season-select,
+    body.compact-mode .status-select {
+      padding-right: 28px;
+    }
+    body.compact-mode .season-select {
+      padding-left: 10px;
+    }
+    body.compact-mode .status-select {
+      padding-left: 32px;
+    }
+    body.compact-mode .season-select-wrap::after,
+    body.compact-mode .status-select-wrap::after {
+      right: 12px;
+    }
+    body.compact-mode .progress-row {
+      grid-template-columns: minmax(0, 1fr) repeat(4, 74px);
+      gap: 8px;
+    }
+    body.compact-mode .bar {
+      height: 10px;
+    }
+    body.compact-mode .stat-tile {
+      min-height: 40px;
+      padding: 6px;
+      border-radius: 8px;
+    }
+    body.compact-mode .stat-value {
+      font-size: 16px;
+    }
+    body.compact-mode .stat-label {
+      margin-top: 3px;
+      font-size: 10px;
+    }
+    body.compact-mode .sprite-groups {
+      gap: 8px;
+      grid-template-columns: repeat(auto-fill, 289px);
+      align-items: start;
+      justify-content: start;
+    }
+    body.compact-mode .sprite-group {
+      gap: 7px;
+      padding: 8px;
+    }
+    body.compact-mode .sprite-group-title {
+      font-size: 13px;
+    }
+    body.compact-mode .sprite-grid {
+      grid-template-columns: repeat(auto-fit, minmax(50px, 1fr));
+      gap: 5px;
+      justify-content: start;
+    }
+    body.compact-mode .sprite-card {
+      grid-template-rows: 46px 24px;
+      gap: 4px;
+      height: 84px;
+      min-height: 84px;
+      padding: 5px;
+      border-radius: 8px;
+    }
+    body.compact-mode .sprite-card:hover {
+      transform: none;
+      box-shadow: none;
+    }
+    body.compact-mode .sprite-art {
+      padding: 3px;
+      border-radius: 7px;
+    }
+    body.compact-mode .sprite-art img {
+      width: min(100%, 36px);
+      max-height: 36px;
+      filter: drop-shadow(0 5px 7px rgba(0,0,0,.24));
+    }
+    body.compact-mode .sprite-info {
+      min-height: 0;
+      gap: 3px;
+      align-items: start;
+    }
+    body.compact-mode .sprite-name {
+      display: -webkit-box;
+      min-height: 22px;
+      overflow: hidden;
+      font-size: 9px;
+      line-height: 1.08;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
+    body.compact-mode .sprite-state {
+      width: 15px;
+      height: 15px;
+      font-size: 10px;
+      border-width: 2px;
+    }
+    body.compact-mode .sprite-card.is-mastered .sprite-state {
+      font-size: 10px;
+    }
+    @media (max-width: 720px) {
+      body { padding: 0; }
+      .app { width: 100%; padding: 8px; }
+      .toolbar,
+      .overview { border-radius: 18px; }
+      .toolbar,
+      .overview,
+      .title { min-width: 0; }
+      .title { width: 100%; }
+      .actions {
+        width: 100%;
+        justify-content: flex-start;
+        padding-top: 0;
+      }
+      .overview-controls,
+      .progress-row { grid-template-columns: 1fr; }
+      .season-select-wrap,
+      .status-select-wrap { min-width: 0; }
+      .progress-row {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .bar { grid-column: 1 / -1; }
+      .stat-tile { min-height: 58px; padding-inline: 8px; }
+      .stat-value { font-size: 20px; }
+      .stat-label { font-size: 13px; }
+      .sprite-groups { gap: 14px; }
+      .key { align-items: flex-start; }
+      .sprite-group { padding: 10px; gap: 8px; }
+      .sprite-group-title { font-size: 16px; }
+      .sprite-grid { grid-template-columns: 1fr; gap: 10px; }
+      .sprite-card { grid-template-rows: 132px auto; min-height: 222px; padding: 14px; border-radius: 18px; }
+      .sprite-art { border-radius: 16px; }
+      .sprite-art img { width: min(100%, 112px); max-height: 112px; }
+      .sprite-name { font-size: 15px; }
+      body.compact-mode { padding: 4px; }
+      body.compact-mode .app { padding: 0; }
+      body.compact-mode .toolbar { align-items: flex-start; }
+      body.compact-mode .actions { width: 100%; }
+      body.compact-mode .overview-controls,
+      body.compact-mode .progress-row { grid-template-columns: 1fr; }
+      body.compact-mode .progress-row {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      body.compact-mode .bar { grid-column: 1 / -1; }
+      body.compact-mode .sprite-groups { grid-template-columns: 1fr; }
+      body.compact-mode .sprite-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 480px) {
+      .progress-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .stat-tile {
+        min-height: 64px;
+      }
+      body.compact-mode .progress-row {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+      }
+      button:hover,
+      .sprite-card:hover {
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="toolbar" aria-label="Checklist controls">
+      <div class="title">
+        <h1>Fortnite Sprite Checklist</h1>
+        <div class="subtitle">Track collected Fortnite sprites by season with browser-saved Not Found, Found, and Mastered progress.</div>
+      </div>
+      <div class="actions">
+        <button id="exportFile" class="action-button" type="button" title="Export list">
+          <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10"></path><path d="m8 9 4 4 4-4"></path><path d="M5 17v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2"></path></svg>
+          <span>Export</span>
+        </button>
+        <button id="importFileButton" class="action-button secondary" type="button" title="Import list">
+          <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V11"></path><path d="m8 15 4-4 4 4"></path><path d="M5 7V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v2"></path></svg>
+          <span>Import</span>
+        </button>
+        <input id="importFile" type="file" accept="application/json,.json" />
+        <button id="compactMode" class="action-button secondary" type="button" title="Toggle compact screenshot mode" aria-pressed="false">
+          <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v5H3"></path><path d="M16 3v5h5"></path><path d="M8 21v-5H3"></path><path d="M16 21v-5h5"></path></svg>
+          <span>Compact</span>
+        </button>
+        <button id="resetAll" class="action-button danger" type="button" title="Reset list">
+          <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 3v6h6"></path></svg>
+          <span>Reset</span>
+        </button>
+      </div>
+      <div id="status" class="status" role="status" aria-live="polite">Progress saves automatically in this browser.</div>
+    </section>
+
+    <section class="overview" aria-label="Checklist overview">
+      <div class="overview-controls">
+        <div class="search">
+          <label for="spriteSearch">Search</label>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.35-4.35" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"></path><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.4"></circle></svg>
+          <input id="spriteSearch" type="search" autocomplete="off" placeholder="Search sprite names..." />
+        </div>
+        <div class="season-select-wrap">
+          <select id="seasonFilter" class="season-select" aria-label="Filter by season">
+            <option value="c7ms">Chapter 7 Mini Season (Current)</option>
+            <option value="c7s4">Chapter 7 Season 4</option>
+            <option value="c7s3">Chapter 7 Season 3</option>
+            <option value="all">All seasons</option>
+          </select>
+        </div>
+        <div class="status-select-wrap">
+          <select id="statusFilter" class="status-select" aria-label="Filter by sprite status">
+            <option value="all">All statuses</option>
+            <option value="collected">Collected</option>
+            <option value="not-found">Not Found</option>
+            <option value="found">Found</option>
+            <option value="mastered">Mastered</option>
+          </select>
+        </div>
+      </div>
+      <div class="progress-row">
+        <div id="progressBar" class="bar" role="progressbar" aria-label="Checklist completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="fill" class="fill"></div></div>
+        <button class="stat-tile" type="button" data-status-filter="collected" title="Show collected sprites">
+          <div id="collectedCount" class="stat-value">0</div>
+          <div class="stat-label">Collected</div>
+        </button>
+        <button class="stat-tile" type="button" data-status-filter="mastered" title="Show mastered sprites">
+          <div id="masteredCount" class="stat-value">0</div>
+          <div class="stat-label">Mastered</div>
+        </button>
+        <button class="stat-tile" type="button" data-status-filter="not-found" title="Show remaining sprites">
+          <div id="remainingCount" class="stat-value">0</div>
+          <div class="stat-label">Remaining</div>
+        </button>
+        <button class="stat-tile" type="button" data-status-filter="collected" title="Show collected sprites">
+          <div id="percentDone" class="stat-value">0%</div>
+          <div class="stat-label">Done</div>
+        </button>
+      </div>
+      <p id="filterSummary" class="filter-summary" aria-live="polite"></p>
+    </section>
+
+    <section class="key" aria-label="Sprite state key">
+      <div class="key-legend">
+        <div class="key-item"><span class="key-mark" aria-hidden="true"></span><span>Not Found</span></div>
+        <div class="key-item"><span class="key-mark is-found" aria-hidden="true"></span><span>Found</span></div>
+        <div class="key-item"><span class="key-mark is-mastered" aria-hidden="true"></span><span>Mastered</span></div>
+      </div>
+      <p id="spriteInstructions" class="key-instructions">
+        Click to cycle states; Shift-click goes backward. Keyboard: <kbd>1</kbd> Not Found, <kbd>2</kbd> Found, <kbd>3</kbd> Mastered.
+      </p>
+    </section>
+
+    <section id="spriteGroups" class="sprite-groups" aria-label="Sprite checklist" aria-describedby="spriteInstructions"></section>
+    <p id="emptyResults" class="empty-results" role="status" aria-live="polite" hidden>
+      <span>No sprites match the current filters.</span>
+      <button id="clearFilters" class="secondary" type="button">Clear filters</button>
+    </p>
+
+    <section class="disclaimers" aria-label="Disclaimer and copyright">
+      <p><strong>Save notice:</strong> Progress for every season is saved together in this browser's local storage. Changing the season filter does not change or remove tracked progress.</p>
+      <p><strong>Artwork disclaimer:</strong> Fortnite and related artwork are property of Epic Games, Inc. This fan-made checklist is not affiliated with, endorsed by, sponsored by, or approved by Epic Games, Inc.</p>
+      <p><strong>Sprite image source:</strong> Local sprite images were sourced from <a href="https://fortnite.gg/sprites" target="_blank" rel="noopener noreferrer">Fortnite.GG sprites</a>.</p>
+      <p><strong>© Doomed Gaming</strong></p>
+    </section>
+
+    <footer class="site-footer" aria-label="Site footer">
+      <a id="siteCounter" class="site-counter" href="https://hits.sh/sprites.doomedgaming.com/" target="_blank" rel="noopener noreferrer" aria-label="Site visit counter">
+        <span id="siteCounterFallback" hidden>Visitor counter loading</span>
+        <img id="siteCounterImage" alt="Site visits" width="74" height="20" />
+      </a>
+    </footer>
+  </main>
+
+  <script>
+    const SAVE_NAME = "fortnite-sprite-checklist-save.json";
+    const LEGACY_LS_KEY = "fortnite-sprite-checklist:v1";
+    const PROTECTED_LS_PREFIX = "fortnite-sprite-checklist:protected:";
+    const STORAGE_VERSION = 1;
+    const INITIALIZED_LS_KEY = `${PROTECTED_LS_PREFIX}initialized`;
+    const COMPACT_LS_KEY = "fortnite-sprite-checklist:compact-mode";
+    const SEARCH_LS_KEY = "fortnite-sprite-checklist:search";
+    const FILTER_LS_KEY = "fortnite-sprite-checklist:status-filter";
+    const FALLBACK_TRACKER_TARGET = "sprites.doomedgaming.com";
+    const SAVE_VERSION = 3;
+    const EAGER_IMAGE_COUNT = 2;
+    const CURRENT_SEASON_ID = "c7ms";
+    const SEASON_FOUR_ID = "c7s4";
+    const PREVIOUS_SEASON_ID = "c7s3";
+    const STATES = ["not-found", "found", "mastered"];
+    const STATE_LABELS = {
+      "not-found": "Not Found",
+      found: "Found",
+      mastered: "Mastered"
+    };
+    const VARIANTS = [
+      ["", ""],
+      ["Gold ", "gold-"],
+      ["Gummy ", "gummy-"],
+      ["Galaxy ", "galaxy-"]
+    ];
+    const MINI_SEASON_FAMILIES = [
+      "Sir Oscar the Second",
+      "Squiplash",
+      "Mini Miku",
+      "Zee",
+      "Halfpeel'd",
+      "Re-Pete",
+      "Barry O'Fish",
+      "Chester",
+      "Exmarks",
+      "Wayfinder",
+      "Kelper",
+      "Sweet Dreams",
+      "Lil' Squibbly",
+      "Lil' Flacko",
+      "Lil' Uzi Vert Jr.",
+      "Plundarrgh",
+      "Transponder Snail"
+    ];
+    const MINI_SEASON_BASE_ONLY_FAMILIES = new Set(["Sweet Dreams", "Transponder Snail", "Zee"]);
+    const MINI_SEASON_GOLD_FAMILIES = new Set([
+      "Sir Oscar the Second",
+      "Squiplash",
+      "Mini Miku",
+      "Halfpeel'd",
+      "Re-Pete",
+      "Barry O'Fish",
+      "Chester",
+      "Exmarks",
+      "Wayfinder",
+      "Kelper",
+      "Lil' Squibbly",
+      "Lil' Flacko",
+      "Lil' Uzi Vert Jr.",
+      "Plundarrgh"
+    ]);
+    const SEASON_FOUR_VARIANTS = [
+      ["", ""],
+      ["Gold ", "gold-"],
+      ["Cheat Master ", "cheat-master-"]
+    ];
+    const SEASON_FOUR_FAMILIES = [
+      "Honey",
+      "One Wish Willow",
+      "Spooky Dash",
+      "Vampire",
+      "The Deer",
+      "Dumpster Dive",
+      "Birthday",
+      "Morgana",
+      "Blinky",
+      "Crash Bandicoot",
+      "Pond",
+      "Overshield",
+      "Mega Man",
+      "X-Ray",
+      "Onigiri",
+      "Jackrabbit",
+      "Shadow",
+      "Bush",
+      "Tails",
+      "Killswitch",
+      "Adventure",
+      "Klombo",
+      "Jonesy",
+      "Sonic",
+      "Crown",
+      "8-Bit",
+      "Storm Scout"
+    ];
+    const SEASON_FOUR_BASE_ONLY_FAMILIES = new Set(["Mega Man"]);
+    const SEASON_FOUR_LOOT_HACKER_FAMILIES = new Set([
+      "Honey",
+      "One Wish Willow",
+      "Spooky Dash",
+      "Vampire",
+      "The Deer",
+      "Dumpster Dive",
+      "Birthday",
+      "Morgana",
+      "Blinky",
+      "Crash Bandicoot",
+      "Pond",
+      "Overshield",
+      "X-Ray",
+      "Onigiri",
+      "Jackrabbit",
+      "Shadow",
+      "Bush",
+      "Tails",
+      "Killswitch",
+      "Adventure",
+      "Klombo",
+      "Jonesy",
+      "Sonic",
+      "Crown",
+      "8-Bit",
+      "Storm Scout"
+    ]);
+    const SEASON_FOUR_BOUNTY_HUNTER_FAMILIES = new Set([
+      "Honey",
+      "One Wish Willow",
+      "Spooky Dash",
+      "Vampire",
+      "The Deer",
+      "Dumpster Dive",
+      "Birthday",
+      "Morgana",
+      "Blinky",
+      "Crash Bandicoot",
+      "Pond",
+      "Overshield",
+      "X-Ray",
+      "Onigiri",
+      "Jackrabbit",
+      "Shadow",
+      "Bush",
+      "Tails",
+      "Killswitch",
+      "Adventure",
+      "Klombo",
+      "Jonesy",
+      "Sonic",
+      "Crown",
+      "8-Bit",
+      "Storm Scout"
+    ]);
+    const SEASON_FOUR_TRICK_OR_TREAT_FAMILIES = new Set([
+      "Honey",
+      "One Wish Willow",
+      "Spooky Dash",
+      "Vampire",
+      "The Deer",
+      "Dumpster Dive",
+      "Birthday",
+      "Morgana",
+      "Blinky",
+      "Crash Bandicoot",
+      "Pond",
+      "Overshield",
+      "X-Ray",
+      "Onigiri",
+      "Jackrabbit",
+      "Shadow",
+      "Bush",
+      "Tails",
+      "Killswitch",
+      "Adventure",
+      "Klombo",
+      "Jonesy",
+      "Sonic",
+      "Crown",
+      "8-Bit",
+      "Storm Scout"
+    ]);
+    const SEASON_FOUR_QUACK_FAMILIES = new Set([
+      "Jonesy",
+      "Adventure",
+      "Bush",
+      "Klombo",
+      "Spooky Dash"
+    ]);
+    const FAMILY_DISPLAY_NAMES = {
+      Peely: "Peeky Peely"
+    };
+    const HOLOFOIL_FAMILIES = new Set([
+      "Batman",
+      "Water",
+      "Fire",
+      "Ghost",
+      "King",
+      "Zero Point",
+      "Grim",
+      "Striker",
+      "Air",
+      "Seven",
+      "Peely"
+    ]);
+    const CUBE_FAMILIES = new Set([
+      "Batman",
+      "Earth",
+      "Fire",
+      "Dream",
+      "Punk",
+      "Fishy",
+      "Boss",
+      "Grim",
+      "Zero Point"
+    ]);
+    const QUACK_FAMILIES = new Set([
+      "Water",
+      "Earth",
+      "Fire",
+      "Zero Point"
+    ]);
+    const GEM_FAMILIES = new Set([
+      "Water",
+      "Earth",
+      "Duck",
+      "Demon",
+      "Zero Point",
+      "Aura",
+      "Grim",
+      "Llama"
+    ]);
+    const SPRITE_FAMILIES = [
+      "Batman",
+      "Water",
+      "Earth",
+      "Fire",
+      "Duck",
+      "Ghost",
+      "Dream",
+      "Demon",
+      "Punk",
+      "King",
+      "Zero Point",
+      "Fishy",
+      "Striker",
+      "Aura",
+      "Boss",
+      "Grim",
+      "Air",
+      "Seven",
+      "Llama",
+      "Peely"
+    ];
+    const baseOnlyFamilies = ["John Wick", "Ironmouse"];
+    const singleSprites = ["Pollo", "Vini Jr.", "Burnt Peanut"];
+    const legacyIds = {
+      "water-sprite": ["water-sprites-cyan"],
+      "gold-water-sprite": ["water-sprites-gold"],
+      "gummy-water-sprite": ["water-sprites-pink"],
+      "galaxy-water-sprite": ["water-sprites-purple"],
+      "dream-sprite": ["dream-sprites-gray"],
+      "gold-dream-sprite": ["dream-sprites-gold"],
+      "gummy-dream-sprite": ["dream-sprites-pink"],
+      "galaxy-dream-sprite": ["dream-sprites-purple"],
+      "earth-sprite": ["earth-sprites-brown"],
+      "gold-earth-sprite": ["earth-sprites-gold"],
+      "gummy-earth-sprite": ["earth-sprites-pink"],
+      "galaxy-earth-sprite": ["earth-sprites-purple"],
+      "punk-sprite": ["punk-sprites-black"],
+      "gold-punk-sprite": ["punk-sprites-gold"],
+      "gummy-punk-sprite": ["punk-sprites-pink"],
+      "galaxy-punk-sprite": ["punk-sprites-purple"],
+      "fire-sprite": ["fire-sprites-orange"],
+      "gold-fire-sprite": ["fire-sprites-gold"],
+      "gummy-fire-sprite": ["fire-sprites-pink"],
+      "galaxy-fire-sprite": ["fire-sprites-purple"],
+      "king-sprite": ["king-sprites-white"],
+      "gold-king-sprite": ["king-sprites-gold"],
+      "gummy-king-sprite": ["king-sprites-pink"],
+      "galaxy-king-sprite": ["king-sprites-purple"],
+      "duck-sprite": ["duck-sprites-orange"],
+      "gold-duck-sprite": ["duck-sprites-gold"],
+      "gummy-duck-sprite": ["duck-sprites-pink"],
+      "galaxy-duck-sprite": ["duck-sprites-purple"],
+      "zero-point-sprite": ["zero-point-sprites-black"],
+      "gold-zero-point-sprite": ["zero-point-sprites-gold"],
+      "gummy-zero-point-sprite": ["zero-point-sprites-pink"],
+      "galaxy-zero-point-sprite": ["zero-point-sprites-blue"],
+      "ghost-sprite": ["ghost-sprites-pink"],
+      "gold-ghost-sprite": ["ghost-sprites-gold"],
+      "gummy-ghost-sprite": ["ghost-sprites-orange"],
+      "galaxy-ghost-sprite": ["ghost-sprites-purple"],
+      "demon-sprite": ["demon-sprites-black"],
+      "gold-demon-sprite": ["demon-sprites-gold"],
+      "gummy-demon-sprite": ["demon-sprites-red"],
+      "galaxy-demon-sprite": ["demon-sprites-purple"],
+      "burnt-peanut": ["burnt-peanut-single"]
+    };
+
+    const sprites = [
+      ...MINI_SEASON_FAMILIES.flatMap(family => {
+        const familyVariants = [
+          ...(MINI_SEASON_BASE_ONLY_FAMILIES.has(family)
+            ? [["", ""]]
+            : [["", ""], ["Fortune ", "fortune-"], ["Cursed ", "cursed-"]]),
+          ...(MINI_SEASON_GOLD_FAMILIES.has(family) ? [["Gold ", "gold-"]] : [])
+        ];
+        return familyVariants.map(([prefix, filePrefix]) => {
+          const id = `${filePrefix}${slug(family)}-sprite`;
+          return {
+            id,
+            family,
+            name: `${prefix}${family}`,
+            src: `sprites/${id}.webp`,
+            seasons: [CURRENT_SEASON_ID]
+          };
+        });
+      }),
+      ...SEASON_FOUR_FAMILIES.flatMap(family => {
+        const base = slug(family);
+        const familyVariants = SEASON_FOUR_BASE_ONLY_FAMILIES.has(family)
+          ? [["", ""]]
+          : [
+              ...SEASON_FOUR_VARIANTS,
+              ...(SEASON_FOUR_LOOT_HACKER_FAMILIES.has(family) ? [["Loot Hacker ", "loot-hacker-"]] : []),
+              ...(SEASON_FOUR_BOUNTY_HUNTER_FAMILIES.has(family) ? [["Bounty Hunter ", "bounty-hunter-"]] : []),
+              ...(SEASON_FOUR_TRICK_OR_TREAT_FAMILIES.has(family) ? [["Trick or Treat ", "trick-or-treat-"]] : []),
+              ...(SEASON_FOUR_QUACK_FAMILIES.has(family) ? [["Quack ", "quack-"]] : [])
+            ];
+        return familyVariants.map(([prefix, filePrefix]) => {
+          // Retain the original ID for saved Bounty Hunter Crash Bandicoot progress.
+          const isBodySlam = filePrefix === "bounty-hunter-" && family === "Crash Bandicoot";
+          const id = `${filePrefix}${isBodySlam ? "body-slam" : base}-sprite`;
+          return {
+            id,
+            family,
+            name: `${prefix}${family} Sprite`,
+            src: `sprites/${id}.webp`,
+            seasons: [SEASON_FOUR_ID]
+          };
+        });
+      }),
+      ...baseOnlyFamilies.map(family => {
+        const id = `${slug(family)}-sprite`;
+        return { id, family, name: `${family} Sprite`, src: `sprites/${id}.webp`, seasons: [PREVIOUS_SEASON_ID] };
+      }),
+      ...SPRITE_FAMILIES.flatMap(family => {
+        const base = slug(family);
+        const displayFamily = FAMILY_DISPLAY_NAMES[family] || family;
+        const familyVariants = [
+          ...VARIANTS,
+          ...(HOLOFOIL_FAMILIES.has(family) ? [["Holofoil ", "holofoil-"]] : []),
+          ...(CUBE_FAMILIES.has(family) ? [["Cube ", "cube-"]] : []),
+          ...(QUACK_FAMILIES.has(family) ? [["Quack ", "quack-"]] : []),
+          ...(GEM_FAMILIES.has(family) ? [["Gem ", "gem-"]] : [])
+        ];
+        return familyVariants.map(([prefix, filePrefix]) => {
+          const id = `${filePrefix}${base}-sprite`;
+          return {
+            id,
+            family: displayFamily,
+            name: `${prefix}${displayFamily} Sprite`,
+            src: `sprites/${id}.webp`,
+            seasons: [PREVIOUS_SEASON_ID]
+          };
+        });
+      }),
+      ...singleSprites.map(name => {
+        const id = slug(name);
+        return { id, family: name, name, src: `sprites/${id}.webp`, seasons: [PREVIOUS_SEASON_ID] };
+      })
+    ];
+    const spriteFamilies = [...new Set(sprites.map(sprite => sprite.family))];
+    const STORAGE_CATALOG_IDS = sprites.map(sprite => sprite.id).sort();
+    const LS_KEY = storageKeyForIds(STORAGE_CATALOG_IDS);
+    const CATALOG_INITIALIZED_LS_KEY = `${INITIALIZED_LS_KEY}:${catalogFingerprint(STORAGE_CATALOG_IDS)}`;
+
+    const spriteGroups = document.getElementById("spriteGroups");
+    const emptyResults = document.getElementById("emptyResults");
+    const statusEl = document.getElementById("status");
+    const filterSummaryEl = document.getElementById("filterSummary");
+    const collectedCountEl = document.getElementById("collectedCount");
+    const masteredCountEl = document.getElementById("masteredCount");
+    const remainingCountEl = document.getElementById("remainingCount");
+    const percentDoneEl = document.getElementById("percentDone");
+    const progressBarEl = document.getElementById("progressBar");
+    const fillEl = document.getElementById("fill");
+    const spriteSearch = document.getElementById("spriteSearch");
+    const seasonFilter = document.getElementById("seasonFilter");
+    const statusFilter = document.getElementById("statusFilter");
+    const statFilterButtons = document.querySelectorAll("[data-status-filter]");
+    const clearFiltersButton = document.getElementById("clearFilters");
+    const compactModeButton = document.getElementById("compactMode");
+    const resetAllButton = document.getElementById("resetAll");
+    const siteCounter = document.getElementById("siteCounter");
+    const siteCounterImage = document.getElementById("siteCounterImage");
+    const checks = [];
+    let saveTimer = null;
+    let protectedStorageBlocked = false;
+    let protectedStorageMessage = "";
+    let protectedStorageBackups = [];
+
+    function trackerTarget() {
+      if (!location.hostname) return FALLBACK_TRACKER_TARGET;
+      const pathParts = location.pathname.split("/").filter(Boolean);
+      if (location.hostname.endsWith(".github.io") && pathParts.length > 0) {
+        return `${location.hostname}/${pathParts[0]}`;
+      }
+      return location.hostname;
+    }
+
+    function initSiteCounter() {
+      if (!siteCounter || !siteCounterImage) return;
+      const siteCounterFallback = document.getElementById("siteCounterFallback");
+      const target = trackerTarget();
+      const counterUrl = `https://hits.sh/${target}.svg?label=visits&color=17394c&labelColor=07101a`;
+      const showCounterImage = () => {
+        siteCounterImage.classList.remove("is-hidden");
+        if (siteCounterFallback) siteCounterFallback.hidden = true;
+      };
+      siteCounter.href = `https://hits.sh/${target}/`;
+      if (siteCounterFallback) siteCounterFallback.hidden = false;
+      siteCounterImage.classList.add("is-hidden");
+      siteCounterImage.addEventListener("load", showCounterImage);
+      siteCounterImage.addEventListener("error", () => {
+        siteCounterImage.classList.add("is-hidden");
+        if (siteCounterFallback) siteCounterFallback.textContent = "Visitor counter unavailable";
+      });
+      siteCounterImage.src = counterUrl;
+      if (siteCounterImage.complete && siteCounterImage.naturalWidth > 0) showCounterImage();
+    }
+
+    if ("requestIdleCallback" in window) {
+      window.addEventListener("load", () => requestIdleCallback(initSiteCounter, { timeout: 3000 }), { once: true });
+    } else {
+      window.addEventListener("load", () => setTimeout(initSiteCounter, 1000), { once: true });
+    }
+
+    function slug(s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""); }
+
+    function createSpriteCard(sprite, index) {
+      const card = document.createElement("button");
+      const isEagerImage = index < EAGER_IMAGE_COUNT;
+      card.type = "button";
+      card.className = "sprite-card";
+      card.id = sprite.id;
+      card.setAttribute("role", "checkbox");
+      card.setAttribute("aria-keyshortcuts", "1 2 3");
+      card.dataset.name = sprite.name;
+      card.dataset.seasons = sprite.seasons.join(" ");
+      card.dataset.state = "not-found";
+      card.innerHTML = `
+        <span class="sprite-art"><img src="${sprite.src}" ${isEagerImage ? `loading="eager" fetchpriority="high"` : `loading="lazy" fetchpriority="low"`} alt="" decoding="async" width="150" height="150"></span>
+        <span class="sprite-info">
+          <span class="sprite-name">${sprite.name}</span>
+          <span class="sprite-state" aria-hidden="true"></span>
+        </span>
+      `;
+      const image = card.querySelector("img");
+      image?.addEventListener("error", () => {
+        const art = card.querySelector(".sprite-art");
+        if (!art) return;
+        art.classList.add("is-missing");
+        art.textContent = "Image unavailable";
+      }, { once: true });
+      updateSpriteState(card, "not-found");
+      card.addEventListener("click", event => {
+        if (!ensureProgressEditable()) return;
+        const currentIndex = STATES.indexOf(card.dataset.state);
+        const direction = event.shiftKey ? -1 : 1;
+        const nextState = STATES[(currentIndex + direction + STATES.length) % STATES.length];
+        updateSpriteState(card, nextState);
+        updateProgress();
+        applyFilters();
+        scheduleSave();
+      });
+      card.addEventListener("keydown", event => {
+        const requestedState = {
+          "1": "not-found",
+          "2": "found",
+          "3": "mastered"
+        }[event.key];
+        if (!requestedState || card.dataset.state === requestedState) return;
+        if (!ensureProgressEditable()) return;
+        event.preventDefault();
+        updateSpriteState(card, requestedState);
+        updateProgress();
+        applyFilters();
+        scheduleSave();
+      });
+      return card;
+    }
+
+    for (const family of spriteFamilies) {
+      const groupSprites = sprites.filter(sprite => sprite.family === family);
+      const group = document.createElement("section");
+      group.className = "sprite-group";
+      group.dataset.family = family;
+      group.setAttribute("aria-labelledby", `${slug(family)}-heading`);
+      group.innerHTML = `
+        <h2 id="${slug(family)}-heading" class="sprite-group-title">${family} <span class="sprite-group-count"></span></h2>
+        <div class="sprite-grid"></div>
+      `;
+      const groupGrid = group.querySelector(".sprite-grid");
+      groupSprites.forEach(sprite => groupGrid.appendChild(createSpriteCard(sprite, sprites.indexOf(sprite))));
+      spriteGroups.appendChild(group);
+    }
+
+    function registerCard(card) {
+      checks.push(card);
+    }
+
+    document.querySelectorAll(".sprite-card").forEach(registerCard);
+
+    function currentStatusFilter() {
+      return statusFilter?.value || "all";
+    }
+
+    function currentStatusLabel() {
+      return statusFilter?.selectedOptions?.[0]?.textContent || "All statuses";
+    }
+
+    function currentSeasonFilter() {
+      return seasonFilter?.value || CURRENT_SEASON_ID;
+    }
+
+    function currentSeasonLabel() {
+      return seasonFilter?.selectedOptions?.[0]?.textContent || "Chapter 7 Mini Season (Current)";
+    }
+
+    function cardMatchesSelectedSeason(card) {
+      const selectedSeason = currentSeasonFilter();
+      return selectedSeason === "all" || (card.dataset.seasons || "").split(/\s+/).includes(selectedSeason);
+    }
+
+    function selectedSeasonCards() {
+      return checks.filter(cardMatchesSelectedSeason);
+    }
+
+    function searchTerms() {
+      return (spriteSearch?.value || "").trim().toLowerCase().split(/\s+/).filter(Boolean);
+    }
+
+    function preserveCardFocus(focusedCard) {
+      if (!focusedCard?.hidden) return;
+      const focusedIndex = checks.indexOf(focusedCard);
+      const nextCard = checks.slice(focusedIndex + 1).find(card => !card.hidden);
+      const previousCard = checks.slice(0, focusedIndex).reverse().find(card => !card.hidden);
+      const focusTarget = nextCard || previousCard || (!emptyResults?.hidden ? clearFiltersButton : null);
+      focusTarget?.focus();
+    }
+
+    function saveFilterView() {
+      try {
+        localStorage.setItem(SEARCH_LS_KEY, spriteSearch?.value || "");
+        localStorage.setItem(FILTER_LS_KEY, currentStatusFilter());
+      } catch {
+        // Progress saving reports its own errors; filter view persistence is optional.
+      }
+    }
+
+    function restoreFilterView() {
+      try {
+        if (spriteSearch) spriteSearch.value = localStorage.getItem(SEARCH_LS_KEY) || "";
+        const savedFilter = localStorage.getItem(FILTER_LS_KEY);
+        if (statusFilter && savedFilter && Array.from(statusFilter.options).some(option => option.value === savedFilter)) {
+          statusFilter.value = savedFilter;
+        }
+      } catch {
+        // Ignore optional saved filter view if browser storage is unavailable.
+      }
+    }
+
+    function applyFilters() {
+      const focusedCard = document.activeElement?.classList.contains("sprite-card")
+        ? document.activeElement
+        : null;
+      const terms = searchTerms();
+      const selectedStatus = currentStatusFilter();
+      const seasonCards = selectedSeasonCards();
+      let visibleGroups = 0;
+      let visibleSprites = 0;
+      document.querySelectorAll(".sprite-group").forEach(group => {
+        let visibleCount = 0;
+        group.querySelectorAll(".sprite-card").forEach(card => {
+          const haystack = `${card.dataset.name || ""} ${group.dataset.family || ""}`.toLowerCase();
+          const matchesSearch = terms.length === 0 || terms.every(term => haystack.includes(term));
+          const matchesStatus = selectedStatus === "all"
+            || (selectedStatus === "collected" && card.dataset.state !== "not-found")
+            || card.dataset.state === selectedStatus;
+          const isVisible = cardMatchesSelectedSeason(card) && matchesSearch && matchesStatus;
+          card.hidden = !isVisible;
+          if (isVisible) visibleCount += 1;
+        });
+        group.hidden = visibleCount === 0;
+        if (visibleCount > 0) visibleGroups += 1;
+        visibleSprites += visibleCount;
+      });
+      saveFilterView();
+      if (emptyResults) emptyResults.hidden = visibleGroups > 0;
+      if (filterSummaryEl) {
+        const queryText = terms.length > 0 ? ` matching "${escapeHtml(spriteSearch.value.trim())}"` : "";
+        filterSummaryEl.innerHTML = `Showing <b>${visibleSprites}</b> of <b>${seasonCards.length}</b> sprites${queryText} in <b>${escapeHtml(currentStatusLabel())}</b> for <b>${escapeHtml(currentSeasonLabel())}</b>.`;
+      }
+      statFilterButtons.forEach(button => {
+        const isActive = button.dataset.statusFilter === selectedStatus;
+        button.classList.toggle("is-active", isActive);
+        button.setAttribute("aria-pressed", String(isActive));
+      });
+      preserveCardFocus(focusedCard);
+    }
+
+    if (spriteSearch) spriteSearch.addEventListener("input", applyFilters);
+    if (spriteSearch) {
+      spriteSearch.addEventListener("keydown", event => {
+        if (event.key !== "Escape" || !spriteSearch.value) return;
+        event.preventDefault();
+        spriteSearch.value = "";
+        applyFilters();
+      });
+    }
+    if (seasonFilter) {
+      seasonFilter.addEventListener("change", () => {
+        updateProgress();
+        applyFilters();
+      });
+    }
+    if (statusFilter) statusFilter.addEventListener("change", applyFilters);
+    statFilterButtons.forEach(button => {
+      button.addEventListener("click", () => {
+        if (statusFilter) {
+          statusFilter.value = statusFilter.value === button.dataset.statusFilter ? "all" : button.dataset.statusFilter;
+        }
+        applyFilters();
+      });
+    });
+    if (clearFiltersButton) {
+      clearFiltersButton.addEventListener("click", () => {
+        if (spriteSearch) spriteSearch.value = "";
+        if (statusFilter) statusFilter.value = "all";
+        applyFilters();
+        spriteSearch?.focus();
+      });
+    }
+
+    function setCompactMode(enabled, shouldSave = true) {
+      document.body.classList.toggle("compact-mode", enabled);
+      if (compactModeButton) {
+        compactModeButton.classList.toggle("is-active", enabled);
+        compactModeButton.setAttribute("aria-pressed", String(enabled));
+        compactModeButton.title = enabled ? "Disable compact screenshot mode" : "Enable compact screenshot mode";
+      }
+      if (shouldSave) {
+        try {
+          localStorage.setItem(COMPACT_LS_KEY, enabled ? "1" : "0");
+        } catch {
+          // Compact mode can still work for the current page even if storage is unavailable.
+        }
+      }
+    }
+
+    if (compactModeButton) {
+      compactModeButton.addEventListener("click", () => {
+        setCompactMode(!document.body.classList.contains("compact-mode"));
+      });
+      try {
+        setCompactMode(localStorage.getItem(COMPACT_LS_KEY) === "1", false);
+      } catch {
+        setCompactMode(false, false);
+      }
+    }
+
+    function normalizeState(value) {
+      if (value === true) return "found";
+      if (STATES.includes(value)) return value;
+      return "not-found";
+    }
+
+    function updateSpriteState(card, state) {
+      const normalized = normalizeState(state);
+      const stateMark = card.querySelector(".sprite-state");
+      card.dataset.state = normalized;
+      card.classList.toggle("is-found", normalized === "found");
+      card.classList.toggle("is-mastered", normalized === "mastered");
+      if (stateMark) stateMark.textContent = normalized === "mastered" ? "♛" : normalized === "found" ? "✓" : "";
+      card.title = `${card.dataset.name}: ${STATE_LABELS[normalized]}`;
+      card.setAttribute("aria-label", card.title);
+      card.setAttribute("aria-checked", normalized === "mastered" ? "true" : normalized === "found" ? "mixed" : "false");
+    }
+
+    function currentData() {
+      return {
+        version: SAVE_VERSION,
+        savedAt: new Date().toISOString(),
+        total: checks.length,
+        states: Object.fromEntries(checks.map(c => [c.id, c.dataset.state])),
+        checked: Object.fromEntries(checks.map(c => [c.id, c.dataset.state !== "not-found"]))
+      };
+    }
+
+    function stateForCard(card, states, checked) {
+      if (states && Object.prototype.hasOwnProperty.call(states, card.id)) return states[card.id];
+      if (checked && Object.prototype.hasOwnProperty.call(checked, card.id)) return checked[card.id];
+      for (const legacyId of legacyIds[card.id] || []) {
+        if (states && Object.prototype.hasOwnProperty.call(states, legacyId)) return states[legacyId];
+        if (checked && Object.prototype.hasOwnProperty.call(checked, legacyId)) return checked[legacyId];
+      }
+      return "not-found";
+    }
+
+    function applyData(data) {
+      const states = data && data.states ? data.states : null;
+      const checked = data && data.checked ? data.checked : data || {};
+      checks.forEach(c => updateSpriteState(c, stateForCard(c, states, checked)));
+      updateProgress();
+      applyFilters();
+    }
+
+    function isRecord(value) {
+      return value !== null && typeof value === "object" && !Array.isArray(value);
+    }
+
+    function validateImportMap(map, label, validValue) {
+      if (!isRecord(map)) throw new Error(`${label} must be an object.`);
+      let recognizedIds = 0;
+      for (const [id, value] of Object.entries(map)) {
+        const card = checks.find(check => check.id === id || (legacyIds[check.id] || []).includes(id));
+        if (!card) continue;
+        recognizedIds += 1;
+        if (!validValue(value)) throw new Error(`${label} contains an invalid state for ${id}.`);
+      }
+      return recognizedIds;
+    }
+
+    function validateImportData(data) {
+      if (!isRecord(data)) throw new Error("Backup file must contain a checklist object.");
+      if (data.version !== undefined) {
+        if (!Number.isInteger(data.version) || data.version < 1) throw new Error("Backup version is invalid.");
+        if (data.version > SAVE_VERSION) throw new Error(`Backup version ${data.version} is not supported yet.`);
+      }
+      if (Object.prototype.hasOwnProperty.call(data, "storageVersion")) {
+        if (data.storageVersion !== STORAGE_VERSION) throw new Error("This protected backup requires a newer checklist version.");
+        if (!Array.isArray(data.catalogIds)) throw new Error("The protected backup has an invalid catalog.");
+        readProtectedData(storageKeyForIds(data.catalogIds), JSON.stringify(data));
+      }
+
+      const hasStates = Object.prototype.hasOwnProperty.call(data, "states");
+      const hasChecked = Object.prototype.hasOwnProperty.call(data, "checked");
+      let recognizedIds = 0;
+      if (hasStates || hasChecked) {
+        if (hasStates) recognizedIds += validateImportMap(data.states, "Backup states", value => STATES.includes(value));
+        if (hasChecked) recognizedIds += validateImportMap(data.checked, "Backup checked states", value => typeof value === "boolean");
+      } else {
+        recognizedIds += validateImportMap(data, "Legacy backup", value => typeof value === "boolean" || STATES.includes(value));
+      }
+      if (recognizedIds === 0) throw new Error("Backup does not contain any recognized sprites.");
+      return data;
+    }
+
+    function validateKnownProgressIds(data) {
+      const knownIds = new Set(checks.flatMap(card => [card.id, ...(legacyIds[card.id] || [])]));
+      const wrapped = Boolean(data.states || data.checked);
+      const maps = wrapped ? [data.states, data.checked].filter(Boolean) : [data];
+      if (maps.some(map => Object.keys(map).some(id => !knownIds.has(id)
+        && (wrapped || !["version", "savedAt", "total"].includes(id))))) {
+        throw new Error("This progress includes sprites absent from this tab. Refresh to a newer checklist before loading it.");
+      }
+      return data;
+    }
+
+    function importedProgressCounts(data) {
+      const states = data.states || null;
+      const checked = data.checked || (data.states ? {} : data);
+      const importedStates = checks.map(card => normalizeState(stateForCard(card, states, checked)));
+      return {
+        collected: importedStates.filter(state => state !== "not-found").length,
+        mastered: importedStates.filter(state => state === "mastered").length
+      };
+    }
+
+    function updateProgress() {
+      const seasonCards = selectedSeasonCards();
+      const done = seasonCards.filter(c => c.dataset.state !== "not-found").length;
+      const mastered = seasonCards.filter(c => c.dataset.state === "mastered").length;
+      const total = seasonCards.length;
+      const remaining = total - done;
+      const percent = total > 0 ? Math.round((done / total) * 100) : 0;
+      collectedCountEl.textContent = done;
+      masteredCountEl.textContent = mastered;
+      remainingCountEl.textContent = remaining;
+      percentDoneEl.textContent = `${percent}%`;
+      fillEl.style.width = `${percent}%`;
+      progressBarEl.setAttribute("aria-label", `${currentSeasonLabel()} checklist completion`);
+      progressBarEl.setAttribute("aria-valuenow", String(percent));
+      progressBarEl.setAttribute("aria-valuetext", `${done} of ${total} sprites collected in ${currentSeasonLabel()}`);
+      if (resetAllButton) {
+        resetAllButton.disabled = protectedStorageBlocked || done === 0;
+        resetAllButton.title = `Reset ${currentSeasonLabel()}`;
+      }
+      document.querySelectorAll(".sprite-group").forEach(group => {
+        const groupCards = Array.from(group.querySelectorAll(".sprite-card")).filter(cardMatchesSelectedSeason);
+        const groupDone = groupCards.filter(card => card.dataset.state !== "not-found").length;
+        const groupCount = group.querySelector(".sprite-group-count");
+        if (groupCount) groupCount.textContent = `${groupDone}/${groupCards.length}`;
+      });
+    }
+
+    function setStatus(message, isError = false) {
+      if (!statusEl) return;
+      if (protectedStorageBlocked) {
+        message = protectedStorageMessage;
+        isError = true;
+      }
+      statusEl.innerHTML = message;
+      statusEl.style.color = isError ? "#ffb3c0" : "#cfeeff";
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[char]);
+    }
+
+    function onOptional(id, eventName, handler) {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener(eventName, handler);
+    }
+
+    function catalogFingerprint(ids) {
+      let hash = 0xcbf29ce484222325n;
+      for (const char of [...ids].sort().join("\n")) {
+        hash = BigInt.asUintN(64, (hash ^ BigInt(char.charCodeAt(0))) * 0x100000001b3n);
+      }
+      return hash.toString(16).padStart(16, "0");
+    }
+
+    function storageKeyForIds(ids) {
+      return `${PROTECTED_LS_PREFIX}v${STORAGE_VERSION}:${catalogFingerprint(ids)}`;
+    }
+
+    function storageData() {
+      return { ...currentData(), storageVersion: STORAGE_VERSION, catalogIds: [...STORAGE_CATALOG_IDS] };
+    }
+
+    function isProtectedSnapshotKey(key) {
+      return typeof key === "string" && key.startsWith(PROTECTED_LS_PREFIX)
+        && key !== INITIALIZED_LS_KEY && !key.startsWith(`${INITIALIZED_LS_KEY}:`);
+    }
+
+    function protectedBackups() {
+      const records = [];
+      const keys = new Set();
+      for (let index = 0; index < localStorage.length; index += 1) {
+        const key = localStorage.key(index);
+        if (isProtectedSnapshotKey(key)) keys.add(key);
+      }
+      keys.add(LS_KEY);
+      for (const key of keys) {
+        const raw = localStorage.getItem(key);
+        if (raw !== null) records.push({ key, raw });
+      }
+      return records;
+    }
+
+    function readProtectedData(key, raw) {
+      const data = JSON.parse(raw);
+      if (!isRecord(data) || data.storageVersion !== STORAGE_VERSION || data.version !== SAVE_VERSION) {
+        throw new Error("This saved progress requires a newer checklist version.");
+      }
+      const ids = data.catalogIds;
+      if (!Array.isArray(ids) || ids.length === 0 || ids.some(id => typeof id !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id))
+        || new Set(ids).size !== ids.length || JSON.stringify(ids) !== JSON.stringify([...ids].sort())
+        || key !== storageKeyForIds(ids) || data.total !== ids.length) {
+        throw new Error("The protected save has an invalid catalog.");
+      }
+      if (!isRecord(data.states) || Object.keys(data.states).length !== ids.length
+        || ids.some(id => !Object.prototype.hasOwnProperty.call(data.states, id) || !STATES.includes(data.states[id]))) {
+        throw new Error("The protected save has incomplete or invalid states.");
+      }
+      if (data.checked !== undefined && (!isRecord(data.checked) || Object.keys(data.checked).length !== ids.length
+        || ids.some(id => !Object.prototype.hasOwnProperty.call(data.checked, id)
+          || typeof data.checked[id] !== "boolean" || data.checked[id] !== (data.states[id] !== "not-found")))) {
+        throw new Error("The protected save has invalid checked states.");
+      }
+      return data;
+    }
+
+    function inspectProgressStorage() {
+      const records = protectedBackups();
+      try {
+        const snapshots = records.map(record => ({ ...record, data: readProtectedData(record.key, record.raw) }));
+        const currentIds = new Set(STORAGE_CATALOG_IDS);
+        if (snapshots.some(snapshot => snapshot.data.catalogIds.some(id => !currentIds.has(id)))) {
+          throw new Error("A newer or different sprite catalog has saved progress in this browser.");
+        }
+        const exact = snapshots.find(snapshot => snapshot.key === LS_KEY);
+        if (exact) {
+          if (JSON.stringify(exact.data.catalogIds) !== JSON.stringify(STORAGE_CATALOG_IDS)) {
+            throw new Error("The protected save belongs to a different catalog.");
+          }
+          return { data: exact.data, exact: true };
+        }
+        if (localStorage.getItem(CATALOG_INITIALIZED_LS_KEY) !== null) {
+          throw new Error("This catalog's protected save is missing; an older save will not be restored automatically.");
+        }
+        for (let index = 0; index < localStorage.length; index += 1) {
+          const key = localStorage.key(index);
+          if (typeof key !== "string" || !key.startsWith(`${INITIALIZED_LS_KEY}:`)) continue;
+          const fingerprint = key.slice(INITIALIZED_LS_KEY.length + 1);
+          if (!snapshots.some(snapshot => snapshot.key === `${PROTECTED_LS_PREFIX}v${STORAGE_VERSION}:${fingerprint}`)) {
+            throw new Error("An earlier catalog's protected save is missing; older progress will not be restored automatically.");
+          }
+        }
+        if (snapshots.length > 0) {
+          const source = snapshots.find(candidate => {
+            const ids = new Set(candidate.data.catalogIds);
+            return snapshots.every(snapshot => snapshot.data.catalogIds.every(id => ids.has(id)));
+          });
+          if (!source) throw new Error("The protected saves contain conflicting catalogs.");
+          return { data: source.data, exact: false };
+        }
+        if (localStorage.getItem(INITIALIZED_LS_KEY) !== null) {
+          throw new Error("Protected progress is missing; the legacy save will not be restored automatically.");
+        }
+        const legacyRaw = localStorage.getItem(LEGACY_LS_KEY);
+        if (legacyRaw !== null) {
+          records.push({ key: LEGACY_LS_KEY, raw: legacyRaw });
+          return { data: validateKnownProgressIds(validateImportData(JSON.parse(legacyRaw))), exact: false, migratedLegacy: true };
+        }
+        return { data: { states: {} }, exact: false };
+      } catch (err) {
+        err.protectedBackups = records;
+        err.isProtectedSaveError = true;
+        throw err;
+      }
+    }
+
+    function blockProtectedStorage(err) {
+      protectedStorageBlocked = true;
+      protectedStorageBackups = err.protectedBackups || protectedStorageBackups;
+      protectedStorageMessage = `${escapeHtml(err.message)} Refresh this tab before editing. Use <b>Export</b> to back up stored progress.`;
+      clearTimeout(saveTimer);
+      checks.forEach(card => { card.disabled = true; });
+      const importButton = document.getElementById("importFileButton");
+      if (importButton) importButton.disabled = true;
+      if (resetAllButton) resetAllButton.disabled = true;
+      setStatus(protectedStorageMessage, true);
+    }
+
+    function enableProtectedStorage() {
+      protectedStorageBlocked = false;
+      protectedStorageMessage = "";
+      protectedStorageBackups = [];
+      checks.forEach(card => { card.disabled = false; });
+      const importButton = document.getElementById("importFileButton");
+      if (importButton) importButton.disabled = false;
+    }
+
+    function ensureProgressEditable() {
+      if (protectedStorageBlocked) return false;
+      try {
+        inspectProgressStorage();
+        return true;
+      } catch (err) {
+        if (err.isProtectedSaveError) blockProtectedStorage(err);
+        else setStatus(`Browser storage could not be read: ${escapeHtml(err.message)}. Use <b>Export</b> for a backup.`, true);
+        return false;
+      }
+    }
+
+    function saveLocal() {
+      if (!ensureProgressEditable()) return false;
+      try {
+        // Each catalog owns its key: a stale bundle cannot truncate a newer generation.
+        localStorage.setItem(INITIALIZED_LS_KEY, "1");
+        localStorage.setItem(CATALOG_INITIALIZED_LS_KEY, "1");
+        localStorage.setItem(LS_KEY, JSON.stringify(storageData(), null, 2));
+        return true;
+      } catch (err) {
+        setStatus(`Autosave failed: ${escapeHtml(err.message)}. Use <b>Export list</b> to save a backup.`, true);
+        return false;
+      }
+    }
+
+    window.addEventListener("storage", event => {
+      if (event.key !== null && !isProtectedSnapshotKey(event.key)) return;
+      if (event.storageArea && event.storageArea !== localStorage) return;
+      try {
+        // Events may be delayed; the stored snapshot, not event.newValue, is authoritative.
+        const source = inspectProgressStorage();
+        enableProtectedStorage();
+        applyData(source.data);
+        if (!source.exact && !saveLocal()) return;
+        setStatus(event.key === null ? "Browser progress was cleared in another tab." : "Checklist updated from another browser tab.");
+      } catch (err) {
+        if (err.isProtectedSaveError) blockProtectedStorage(err);
+        else setStatus(`A checklist update from another tab could not be loaded: ${escapeHtml(err.message)}`, true);
+      }
+    });
+
+    function protectedBackupText() {
+      let records = protectedStorageBackups;
+      try {
+        const latest = protectedBackups();
+        const byKey = new Map(records.map(record => [record.key, record]));
+        latest.forEach(record => byKey.set(record.key, record));
+        records = [...byKey.values()];
+      } catch { /* Retain the last readable raw snapshots for recovery. */ }
+      if (records.length === 0) {
+        try {
+          const legacyRaw = localStorage.getItem(LEGACY_LS_KEY);
+          if (legacyRaw !== null) records = [{ key: LEGACY_LS_KEY, raw: legacyRaw }];
+        } catch { /* A failed migration may still have its readable raw backup below. */ }
+      }
+      if (records.length === 1) return records[0].raw;
+      try {
+        const snapshots = records.map(record => ({ ...record, data: readProtectedData(record.key, record.raw) }));
+        const source = snapshots.find(candidate => {
+          const ids = new Set(candidate.data.catalogIds);
+          return snapshots.every(snapshot => snapshot.data.catalogIds.every(id => ids.has(id)));
+        });
+        if (source) return source.raw;
+      } catch { /* Export all raw records when a single complete snapshot cannot be selected. */ }
+      return JSON.stringify({ protectedSaveBackups: records }, null, 2);
+    }
+
+    function exportFileName() {
+      return SAVE_NAME.replace(".json", `-${new Date().toISOString().slice(0, 10)}.json`);
+    }
+
+    function progressCounts(cards = checks) {
+      return {
+        collected: cards.filter(c => c.dataset.state !== "not-found").length,
+        mastered: cards.filter(c => c.dataset.state === "mastered").length
+      };
+    }
+
+    function scheduleSave() {
+      if (!saveLocal()) return;
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        setStatus(`Autosaved in this browser. Use <b>Export list</b> to download a shareable JSON backup.`);
+      }, 250);
+    }
+
+    onOptional("exportFile", "click", () => {
+      if (!protectedStorageBlocked && !ensureProgressEditable() && !protectedStorageBlocked) return;
+      const fileName = exportFileName();
+      const blob = new Blob([protectedStorageBlocked ? protectedBackupText() : JSON.stringify(currentData(), null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 0);
+      setStatus(`Exported <b>${fileName}</b>. Share or keep this file as a backup, then use <b>Import list</b> to reload it.`);
+    });
+
+    onOptional("importFileButton", "click", () => {
+      document.getElementById("importFile")?.click();
+    });
+
+    onOptional("importFile", "change", async (event) => {
+      if (!ensureProgressEditable()) return;
+      const file = event.target.files[0];
+      if (!file) return;
+      try {
+        const data = validateKnownProgressIds(validateImportData(JSON.parse(await file.text())));
+        const counts = importedProgressCounts(data);
+        const shouldImport = confirm(
+          `Import ${counts.collected} collected sprite${counts.collected === 1 ? "" : "s"} (${counts.mastered} mastered)? This will replace your current checklist.`
+        );
+        if (!shouldImport) {
+          setStatus("Import canceled. Your current checklist was not changed.");
+          return;
+        }
+        if (!ensureProgressEditable()) return;
+        applyData(data);
+        if (saveLocal()) {
+          setStatus(`Imported <b>${escapeHtml(file.name)}</b>: ${counts.collected} collected, ${counts.mastered} mastered. Saved current state in this browser.`);
+        }
+      } catch (err) {
+        setStatus(`Import failed: ${escapeHtml(err.message)}`, true);
+      } finally {
+        event.target.value = "";
+      }
+    });
+
+    onOptional("resetAll", "click", async () => {
+      if (!ensureProgressEditable()) return;
+      const cardsToReset = selectedSeasonCards();
+      const counts = progressCounts(cardsToReset);
+      if (!confirm(`Clear ${counts.collected} collected sprite${counts.collected === 1 ? "" : "s"} from ${currentSeasonLabel()}?`)) return;
+      if (!ensureProgressEditable()) return;
+      cardsToReset.forEach(c => updateSpriteState(c, "not-found"));
+      updateProgress();
+      applyFilters();
+      scheduleSave();
+    });
+
+    restoreFilterView();
+
+    try {
+      const source = inspectProgressStorage();
+      applyData(source.data);
+      if (source.exact || saveLocal()) {
+        setStatus(source.migratedLegacy
+          ? "Loaded existing progress into protected storage. Refresh other open checklist tabs before editing there."
+          : "Loaded protected browser autosave. Use <b>Export</b> to download a shareable JSON backup.");
+      }
+    } catch (err) {
+      updateProgress();
+      applyFilters();
+      if (err.isProtectedSaveError) blockProtectedStorage(err);
+      else setStatus(`Saved progress could not be loaded: ${escapeHtml(err.message)}. Use <b>Export</b> for a backup.`, true);
+    }
+  </script>
+</body>
+</html>

@@ -84,8 +84,9 @@ test("finds all seven released Bush variants under their stable IDs", () => {
   ]);
 });
 
-test("searches the current Mini Season Fortune names and respects older season boundaries", () => {
+test("searches Mini Season Fortune names and respects older season boundaries", () => {
   const app = createApp();
+  app.document.getElementById("seasonFilter").value = "c7ms";
   const search = app.document.getElementById("spriteSearch");
   search.value = "fortune";
   app.evaluate("applyFilters()");
@@ -107,6 +108,7 @@ test("searches the current Mini Season Fortune names and respects older season b
 
 test("finds all four Sir Oscar variants and the fourteen released Mini Season Gold variants", () => {
   const app = createApp();
+  app.document.getElementById("seasonFilter").value = "c7ms";
   const search = app.document.getElementById("spriteSearch");
   search.value = "sir oscar";
   app.evaluate("applyFilters()");
