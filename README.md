@@ -10,6 +10,21 @@ An interactive fan-made checklist for tracking collected Fortnite sprites.
 
 Keep `index.html` and the `sprites/` folder together. The HTML references the sprite images by relative path.
 
+## Returning sprites
+
+**Current** combines the 21 sprites introduced in Infinite Season 1 with 40 returning
+forms from Chapter 7 Season 3. Choose **New in Infinite Season 1** or **Returning
+sprites** to see either group on its own. Use **Collected** to see the ones you
+already have or **Not Found** to find the ones you're missing.
+
+The [December 5 and 12 rotations](https://communities.epicgames.com/thread/v44-00-fortnite-infinite-update-notes/iN80?lang=en-US)
+bring back Water, Ghost, Peeky Peely, Air, Seven, Aura and Zero Point with their
+[original variants](https://spritechecklist.org/variants/unvaulted/). Each form uses
+its existing save ID. Marking it Found or Mastered in either season updates both,
+and **All seasons** still counts it once. This list is maintained in the page.
+For future rotations, update `RETURNING_FAMILIES` and the exact ID checks in
+`test/season.test.mjs`. Verify the variants before including an entire family.
+
 ## Saving progress
 
 Progress is saved automatically in the user's browser using `localStorage`.
@@ -29,8 +44,11 @@ or invalid protected progress stops editing rather than discard it; Export retai
 stored data for recovery.
 
 Import is an explicit replacement: IDs absent from an imported older backup become
-Not Found. Reset still clears only the selected season, or all sprites when All seasons
-is selected. Cleared marks are not restored by merging older saves. Progress erased by
+Not Found. In **Current**, **Reset new** clears only sprites introduced this season.
+In **Returning sprites** and **Chapter 7 Season 3**, Reset warns that clearing shared
+marks affects both views. Other season resets apply to that season only, and
+**All seasons** resets everything. Search and status filters do not narrow a reset.
+Cleared marks are not restored by merging older saves. Progress erased by
 an older build before migration can only be recovered from an intact tab or backup.
 
 Important notes:

@@ -426,6 +426,19 @@
       font-size: .82em;
       font-weight: 800;
     }
+    .returning-label {
+      float: right;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--cyan);
+      font-size: .8em;
+      font-weight: 800;
+    }
+    .returning-label svg {
+      width: 1.2em;
+      height: 1.2em;
+    }
     .sprite-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -758,6 +771,23 @@
     body.compact-mode .sprite-card.is-mastered .sprite-state {
       font-size: 10px;
     }
+    /* The heading already identifies the family. Keep each variant legible in the small grid. */
+    body.compact-mode .sprite-card.is-returning {
+      grid-template-rows: 40px 28px;
+    }
+    body.compact-mode .is-returning .sprite-info {
+      grid-template-columns: 1fr;
+      justify-items: center;
+      gap: 2px;
+    }
+    body.compact-mode .is-returning .sprite-name {
+      display: none;
+    }
+    body.compact-mode .is-returning .sprite-info::before {
+      content: attr(data-variant);
+      font-size: 9px;
+      line-height: 1.2;
+    }
     @media (max-width: 720px) {
       body { padding: 0; }
       .app { width: 100%; padding: 8px; }
@@ -857,7 +887,7 @@
         </button>
         <button id="resetAll" class="action-button danger" type="button" title="Reset list">
           <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 3v6h6"></path></svg>
-          <span>Reset</span>
+          <span id="resetLabel">Reset</span>
         </button>
       </div>
       <div id="status" class="status" role="status" aria-live="polite">Progress saves automatically in this browser.</div>
@@ -872,7 +902,9 @@
         </div>
         <div class="season-select-wrap">
           <select id="seasonFilter" class="season-select" aria-label="Filter by season">
-            <option value="c8s1">Infinite Season 1 (Current)</option>
+            <option value="current">Current (Infinite Season 1)</option>
+            <option value="c8s1">New in Infinite Season 1</option>
+            <option value="returning">Returning sprites</option>
             <option value="c7ms">Chapter 7 Mini Season</option>
             <option value="c7s4">Chapter 7 Season 4</option>
             <option value="c7s3">Chapter 7 Season 3</option>
@@ -959,6 +991,12 @@
     const MINI_SEASON_ID = "c7ms";
     const SEASON_FOUR_ID = "c7s4";
     const PREVIOUS_SEASON_ID = "c7s3";
+    // All original forms of these C7 S3 families returned in the Dec 5 and Dec 12 rotations.
+    // Keep current availability separate from the season of introduction and the saved IDs.
+    const RETURNING_FAMILIES = new Set([
+      "Water", "Ghost", "Peeky Peely",
+      "Air", "Seven", "Aura", "Zero Point"
+    ]);
     const STATES = ["not-found", "found", "mastered"];
     const STATE_LABELS = {
       "not-found": "Not Found",
@@ -1346,6 +1384,9 @@
       })
     ];
     const spriteFamilies = [...new Set(sprites.map(sprite => sprite.family))];
+    const returningIds = new Set(sprites
+      .filter(sprite => sprite.seasons.includes(PREVIOUS_SEASON_ID) && RETURNING_FAMILIES.has(sprite.family))
+      .map(sprite => sprite.id));
     const STORAGE_CATALOG_IDS = sprites.map(sprite => sprite.id).sort();
     const LS_KEY = storageKeyForIds(STORAGE_CATALOG_IDS);
     const CATALOG_INITIALIZED_LS_KEY = `${INITIALIZED_LS_KEY}:${catalogFingerprint(STORAGE_CATALOG_IDS)}`;
@@ -1367,6 +1408,7 @@
     const clearFiltersButton = document.getElementById("clearFilters");
     const compactModeButton = document.getElementById("compactMode");
     const resetAllButton = document.getElementById("resetAll");
+    const resetLabel = document.getElementById("resetLabel");
     const siteCounter = document.getElementById("siteCounter");
     const siteCounterImage = document.getElementById("siteCounterImage");
     const checks = [];
@@ -1431,6 +1473,11 @@
           <span class="sprite-state" aria-hidden="true"></span>
         </span>
       `;
+      if (returningIds.has(sprite.id)) {
+        card.classList.add("is-returning");
+        const variant = sprite.name.replace(`${sprite.family} Sprite`, "").trim();
+        card.querySelector(".sprite-info").dataset.variant = variant || "Base";
+      }
       const image = card.querySelector("img");
       image?.addEventListener("error", () => {
         const art = card.querySelector(".sprite-art");
@@ -1468,12 +1515,17 @@
 
     for (const family of spriteFamilies) {
       const groupSprites = sprites.filter(sprite => sprite.family === family);
+      const returningLabel = groupSprites.every(sprite => returningIds.has(sprite.id)) ? `
+        <span class="returning-label">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3 3 7l4 4M3 7h10a4.5 4.5 0 0 1 0 9H8"/></svg>
+          Returning
+        </span>` : "";
       const group = document.createElement("section");
       group.className = "sprite-group";
       group.dataset.family = family;
       group.setAttribute("aria-labelledby", `${slug(family)}-heading`);
       group.innerHTML = `
-        <h2 id="${slug(family)}-heading" class="sprite-group-title">${family} <span class="sprite-group-count"></span></h2>
+        <h2 id="${slug(family)}-heading" class="sprite-group-title">${family} <span class="sprite-group-count"></span>${returningLabel}</h2>
         <div class="sprite-grid"></div>
       `;
       const groupGrid = group.querySelector(".sprite-grid");
@@ -1496,20 +1548,31 @@
     }
 
     function currentSeasonFilter() {
-      return seasonFilter?.value || CURRENT_SEASON_ID;
+      return seasonFilter?.value || "current";
     }
 
     function currentSeasonLabel() {
-      return seasonFilter?.selectedOptions?.[0]?.textContent || "Chapter 7 Mini Season (Current)";
+      return seasonFilter?.selectedOptions?.[0]?.textContent || "Current (Infinite Season 1)";
     }
 
     function cardMatchesSelectedSeason(card) {
       const selectedSeason = currentSeasonFilter();
-      return selectedSeason === "all" || (card.dataset.seasons || "").split(/\s+/).includes(selectedSeason);
+      if (selectedSeason === "all") return true;
+      if (selectedSeason === "returning") return returningIds.has(card.id);
+      const seasons = card.dataset.seasons.split(/\s+/);
+      if (selectedSeason === "current") return seasons.includes(CURRENT_SEASON_ID) || returningIds.has(card.id);
+      return seasons.includes(selectedSeason);
     }
 
     function selectedSeasonCards() {
       return checks.filter(cardMatchesSelectedSeason);
+    }
+
+    // A reset from the combined view must not erase marks earned in an earlier season.
+    function resetScope(seasonCards) {
+      return currentSeasonFilter() === "current"
+        ? seasonCards.filter(card => !returningIds.has(card.id))
+        : seasonCards;
     }
 
     function searchTerms() {
@@ -1575,7 +1638,20 @@
       if (emptyResults) emptyResults.hidden = visibleGroups > 0;
       if (filterSummaryEl) {
         const queryText = terms.length > 0 ? ` matching "${escapeHtml(spriteSearch.value.trim())}"` : "";
-        filterSummaryEl.innerHTML = `Showing <b>${visibleSprites}</b> of <b>${seasonCards.length}</b> sprites${queryText} in <b>${escapeHtml(currentStatusLabel())}</b> for <b>${escapeHtml(currentSeasonLabel())}</b>.`;
+        const statusText = selectedStatus === "all" ? "" : ` in <b>${escapeHtml(currentStatusLabel())}</b>`;
+        const season = currentSeasonFilter();
+        const count = `Showing <b>${visibleSprites}</b> of <b>${seasonCards.length}</b>`;
+        const matches = `sprites${queryText}${statusText}`;
+        if (season === "current") {
+          const newCount = seasonCards.length - returningIds.size;
+          filterSummaryEl.innerHTML = `${count} ${matches}. Infinite Season 1 has <b>${newCount} new</b> sprites. The <b>${returningIds.size} returning</b> sprites share progress with Chapter 7 Season 3.`;
+        } else if (season === "returning") {
+          filterSummaryEl.innerHTML = `${count} returning ${matches}. Changes also apply to Chapter 7 Season 3.`;
+        } else if (season === CURRENT_SEASON_ID) {
+          filterSummaryEl.innerHTML = `${count} new ${matches} in Infinite Season 1.`;
+        } else {
+          filterSummaryEl.innerHTML = `${count} ${matches} for <b>${escapeHtml(currentSeasonLabel())}</b>.`;
+        }
       }
       statFilterButtons.forEach(button => {
         const isActive = button.dataset.statusFilter === selectedStatus;
@@ -1769,8 +1845,10 @@
       progressBarEl.setAttribute("aria-valuenow", String(percent));
       progressBarEl.setAttribute("aria-valuetext", `${done} of ${total} sprites collected in ${currentSeasonLabel()}`);
       if (resetAllButton) {
-        resetAllButton.disabled = protectedStorageBlocked || done === 0;
-        resetAllButton.title = `Reset ${currentSeasonLabel()}`;
+        const current = currentSeasonFilter() === "current";
+        resetAllButton.disabled = protectedStorageBlocked || !resetScope(seasonCards).some(card => card.dataset.state !== "not-found");
+        resetAllButton.title = current ? "Reset only new Infinite Season 1 sprites" : `Reset ${currentSeasonLabel()}`;
+        if (resetLabel) resetLabel.textContent = current ? "Reset new" : "Reset";
       }
       document.querySelectorAll(".sprite-group").forEach(group => {
         const groupCards = Array.from(group.querySelectorAll(".sprite-card")).filter(cardMatchesSelectedSeason);
@@ -2068,9 +2146,20 @@
 
     onOptional("resetAll", "click", async () => {
       if (!ensureProgressEditable()) return;
-      const cardsToReset = selectedSeasonCards();
+      const cardsToReset = resetScope(selectedSeasonCards());
       const counts = progressCounts(cardsToReset);
-      if (!confirm(`Clear ${counts.collected} collected sprite${counts.collected === 1 ? "" : "s"} from ${currentSeasonLabel()}?`)) return;
+      if (!counts.collected) return;
+      const season = currentSeasonFilter();
+      const count = `${counts.collected} collected sprite${counts.collected === 1 ? "" : "s"}`;
+      let message = `Clear ${count} from ${currentSeasonLabel()}?`;
+      if (season === "current" || season === CURRENT_SEASON_ID) {
+        message = `Clear ${count} introduced in Infinite Season 1? Returning sprites will keep their progress.`;
+      } else if (season === "returning") {
+        message = `Clear ${count} from the returning list? This also clears these marks in Chapter 7 Season 3.`;
+      } else if (season === PREVIOUS_SEASON_ID) {
+        message += " This also clears returning sprites in the current season.";
+      }
+      if (!confirm(message)) return;
       if (!ensureProgressEditable()) return;
       cardsToReset.forEach(c => updateSpriteState(c, "not-found"));
       updateProgress();
