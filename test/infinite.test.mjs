@@ -8,9 +8,9 @@ const predecessor = fs.readFileSync(new URL("./fixtures/2026-12-05-index.txt", i
 const historicalIds = JSON.parse(fs.readFileSync(new URL("./fixtures/2026-12-05-sprite-ids.json", import.meta.url), "utf8"));
 const snapshot = app => JSON.parse(JSON.stringify(app.evaluate("currentData().states")));
 const catalog = app => JSON.parse(JSON.stringify(app.evaluate("sprites")));
-const newReleaseIds = Array.from({ length: 21 }, (_, index) => 340 + index);
+const newReleaseIds = Array.from({ length: 21 }, (_, index) => 340 + index).concat([362, 363, 364, 365, 373, 374, 378, 379]);
 
-test("adds the 21 verified Infinite identities and retains the complete historical catalog", () => {
+test("adds the 29 verified Infinite identities and retains the complete historical catalog", () => {
   const previous = catalog(createApp({ html: predecessor }));
   const all = catalog(createApp());
   const added = all.filter(sprite => sprite.seasons.includes("c8s1"));
@@ -18,8 +18,8 @@ test("adds the 21 verified Infinite identities and retains the complete historic
   assert.deepEqual(previous.map(sprite => sprite.id), historicalIds);
   assert.deepEqual(all.filter(sprite => !sprite.seasons.includes("c8s1")), previous);
   assert.deepEqual(added.map(sprite => sprite.sourceId).sort((a, b) => a - b), newReleaseIds);
-  assert.equal(new Set(all.map(sprite => sprite.id)).size, 359);
-  assert.equal(new Set(added.map(sprite => sprite.src)).size, 21);
+  assert.equal(new Set(all.map(sprite => sprite.id)).size, 367);
+  assert.equal(new Set(added.map(sprite => sprite.src)).size, 29);
   assert.equal(added.find(sprite => sprite.sourceId === 358).name, "Nox (Out of Time)");
   assert.equal(added.find(sprite => sprite.sourceId === 346).name, "Infinite Nox");
   assert.equal(added.find(sprite => sprite.sourceId === 353).family, "Burdie");

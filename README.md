@@ -12,7 +12,7 @@ Keep `index.html` and the `sprites/` folder together. The HTML references the sp
 
 ## Returning sprites
 
-**Current** combines the 21 sprites introduced in Infinite Season 1 with 40 returning
+**Current** combines the 29 sprites introduced in Infinite Season 1 with 40 returning
 forms from Chapter 7 Season 3. Choose **New in Infinite Season 1** or **Returning
 sprites** to see either group on its own. Use **Collected** to see the ones you
 already have or **Not Found** to find the ones you're missing.
