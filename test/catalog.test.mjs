@@ -5,15 +5,15 @@ import test from "node:test";
 
 import { createApp } from "./app-harness.mjs";
 
-test("matches the 367 released sprites across four Fortnite seasons", () => {
+test("matches the 368 released sprites across four Fortnite seasons", () => {
   const app = createApp();
   const catalog = JSON.parse(JSON.stringify(
     app.evaluate("sprites.map(({ id, name, src, seasons }) => ({ id, name, src, seasons }))")
   ));
 
-  assert.equal(catalog.length, 367);
-  assert.equal(new Set(catalog.map(sprite => sprite.id)).size, 367);
-  assert.equal(catalog.filter(sprite => sprite.seasons.includes("c8s1")).length, 29);
+  assert.equal(catalog.length, 368);
+  assert.equal(new Set(catalog.map(sprite => sprite.id)).size, 368);
+  assert.equal(catalog.filter(sprite => sprite.seasons.includes("c8s1")).length, 30);
   assert.equal(catalog.filter(sprite => sprite.seasons.includes("c7ms")).length, 59);
   assert.equal(catalog.filter(sprite => sprite.seasons.includes("c7s4")).length, 162);
   assert.equal(catalog.filter(sprite => sprite.seasons.includes("c7s3")).length, 117);

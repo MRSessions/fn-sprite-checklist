@@ -1,0 +1,56 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import test from "node:test";
+import { createApp, createStorage } from "./app-harness.mjs";
+
+const fixture = file => fs.readFileSync(new URL(`./fixtures/2026-12-18-pre-frozen-nox-${file}`, import.meta.url), "utf8");
+const predecessor = fixture("index.txt");
+const priorIds = JSON.parse(fixture("ids.json"));
+const read = (app, js) => JSON.parse(JSON.stringify(app.evaluate(js)));
+const additions = [["frozen-nox-sprite", 367]];
+
+test("appends only the released Frozen Nox identity and preserves the live predecessor", () => {
+  const previous = read(createApp({ html: predecessor }), "sprites");
+  const all = read(createApp(), "sprites");
+  const currentById = new Map(all.map(row => [row.id, row]));
+  assert.equal(priorIds.length, 367);
+  assert.deepEqual(previous.map(row => row.id), priorIds);
+  assert.deepEqual(priorIds.map(id => currentById.get(id)), previous);
+  assert.deepEqual(all.filter(row => !priorIds.includes(row.id)).map(row => [row.id, row.sourceId]), additions);
+  assert.deepEqual(all.filter(row => priorIds.includes(row.id)).map(row => row.id), priorIds);
+});
+
+test("migrates the actual 367-card release and rejects stale saves in open and reopened tabs", async () => {
+  const storage = createStorage();
+  const old = createApp({ html: predecessor, storage });
+  const original = Object.fromEntries(priorIds.map((id, i) => [id, ["found", "mastered", "not-found"][i % 3]]));
+  original["nox-sprite"] = "mastered";
+  original["infinite-nox-sprite"] = "found";
+  original["water-sprite"] = "mastered";
+  assert.equal(old.evaluate(`applyData({ version: 3, states: ${JSON.stringify(original)} }); saveLocal()`), true);
+  const oldKey = old.evaluate("LS_KEY");
+  const raw = storage.getItem(oldKey);
+  let next = createApp({ storage });
+  const key = next.evaluate("LS_KEY");
+  assert.notEqual(key, oldKey);
+  const expected = { ...original, ...Object.fromEntries(additions.map(([id]) => [id, "not-found"])) };
+  assert.deepEqual(read(next, "currentData().states"), expected);
+  assert.equal(old.evaluate("saveLocal()"), false);
+  assert.equal(storage.getItem(oldKey), raw);
+
+  await next.card("frozen-nox-sprite").dispatch("keydown", { key: "3" });
+  expected["frozen-nox-sprite"] = "mastered";
+  assert.deepEqual(read(next, "currentData().states"), expected);
+  const protectedRaw = storage.getItem(key);
+  const stale = JSON.parse(raw);
+  stale.states["nox-sprite"] = "not-found";
+  stale.checked["nox-sprite"] = false;
+  storage.setItem(oldKey, JSON.stringify(stale));
+  await next.dispatchWindow("storage", { key: oldKey, newValue: storage.getItem(oldKey), storageArea: storage });
+  assert.deepEqual(read(next, "currentData().states"), expected);
+  next = null;
+  stale.states["water-sprite"] = "found";
+  storage.setItem(oldKey, JSON.stringify(stale));
+  assert.deepEqual(read(createApp({ storage }), "currentData().states"), expected);
+  assert.equal(storage.getItem(key), protectedRaw);
+});

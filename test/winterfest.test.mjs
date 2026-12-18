@@ -5,6 +5,7 @@ import { createApp, createStorage } from "./app-harness.mjs";
 
 const fixture = file => fs.readFileSync(new URL(`./fixtures/2026-12-17-pre-winterfest-${file}`, import.meta.url), "utf8");
 const predecessor = fixture("index.txt");
+const release = fs.readFileSync(new URL("./fixtures/2026-12-18-pre-frozen-nox-index.txt", import.meta.url), "utf8");
 const priorIds = JSON.parse(fixture("ids.json"));
 const read = (app, js) => JSON.parse(JSON.stringify(app.evaluate(js)));
 const additions = [
@@ -16,7 +17,7 @@ const additions = [
 
 test("appends only the eight released Winterfest identities and preserves the live predecessor", () => {
   const previous = read(createApp({ html: predecessor }), "sprites");
-  const all = read(createApp(), "sprites");
+  const all = read(createApp({ html: release }), "sprites");
   const currentById = new Map(all.map(row => [row.id, row]));
   assert.equal(priorIds.length, 359);
   assert.deepEqual(previous.map(row => row.id), priorIds);
@@ -35,7 +36,7 @@ test("migrates the actual 359-card release and rejects stale saves in open and r
   assert.equal(old.evaluate(`applyData({ version: 3, states: ${JSON.stringify(original)} }); saveLocal()`), true);
   const oldKey = old.evaluate("LS_KEY");
   const raw = storage.getItem(oldKey);
-  let next = createApp({ storage });
+  let next = createApp({ html: release, storage });
   const key = next.evaluate("LS_KEY");
   assert.notEqual(key, oldKey);
   const expected = { ...original, ...Object.fromEntries(additions.map(([id]) => [id, "not-found"])) };
@@ -56,6 +57,6 @@ test("migrates the actual 359-card release and rejects stale saves in open and r
   next = null;
   stale.states["water-sprite"] = "found";
   storage.setItem(oldKey, JSON.stringify(stale));
-  assert.deepEqual(read(createApp({ storage }), "currentData().states"), expected);
+  assert.deepEqual(read(createApp({ html: release, storage }), "currentData().states"), expected);
   assert.equal(storage.getItem(key), protectedRaw);
 });

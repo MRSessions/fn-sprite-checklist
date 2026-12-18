@@ -22,23 +22,23 @@ async function selectSeason(app, value) {
   await select.dispatch("change");
 }
 
-test("defaults to 29 new and 40 returning sprites with each original identity counted once", async () => {
+test("defaults to 30 new and 40 returning sprites with each original identity counted once", async () => {
   const app = createApp();
   const current = visibleIds(app);
   assert.equal(app.document.getElementById("seasonFilter").value, "current");
-  assert.equal(current.length, 69);
-  assert.equal(app.document.getElementById("remainingCount").textContent, 69);
-  assert.match(app.document.getElementById("filterSummary").innerHTML, /of <b>69<\/b>/);
+  assert.equal(current.length, 70);
+  assert.equal(app.document.getElementById("remainingCount").textContent, 70);
+  assert.match(app.document.getElementById("filterSummary").innerHTML, /of <b>70<\/b>/);
   assert.match(app.document.getElementById("filterSummary").innerHTML, /Infinite Season 1/);
   assert.match(app.document.getElementById("filterSummary").innerHTML, /Chapter 7 Season 3/);
   assert.equal(app.document.querySelectorAll(".sprite-group").filter(group => !group.hidden).length, 21);
 
   await selectSeason(app, "c8s1");
   const newIds = visibleIds(app);
-  assert.equal(newIds.length, 29);
+  assert.equal(newIds.length, 30);
   assert.ok(newIds.every(id => app.card(id).dataset.seasons === "c8s1"));
-  assert.equal(app.document.getElementById("remainingCount").textContent, 29);
-  assert.match(app.document.getElementById("filterSummary").innerHTML, /of <b>29<\/b>/);
+  assert.equal(app.document.getElementById("remainingCount").textContent, 30);
+  assert.match(app.document.getElementById("filterSummary").innerHTML, /of <b>30<\/b>/);
   assert.equal(app.document.querySelectorAll(".sprite-group").filter(group => !group.hidden).length, 14);
 
   await selectSeason(app, "returning");
@@ -51,8 +51,8 @@ test("defaults to 29 new and 40 returning sprites with each original identity co
   assert.deepEqual(current.sort(), [...newIds, ...RETURNING_IDS].sort());
 
   await selectSeason(app, "all");
-  assert.equal(visibleIds(app).length, 367);
-  assert.equal(new Set(visibleIds(app)).size, 367);
+  assert.equal(visibleIds(app).length, 368);
+  assert.equal(new Set(visibleIds(app)).size, 368);
 });
 
 test("recalculates progress for the original three seasons and all seasons", async () => {
@@ -87,7 +87,7 @@ test("recalculates progress for the original three seasons and all seasons", asy
 
   assert.equal(app.document.getElementById("collectedCount").textContent, 3);
   assert.equal(app.document.getElementById("masteredCount").textContent, 1);
-  assert.equal(app.document.getElementById("remainingCount").textContent, 364);
+  assert.equal(app.document.getElementById("remainingCount").textContent, 365);
 });
 
 test("loads an existing 117-entry save without changing past progress", async () => {
@@ -105,7 +105,7 @@ test("loads an existing 117-entry save without changing past progress", async ()
   assert.equal(app.card("jackrabbit-sprite").dataset.state, "not-found");
   assert.equal(app.document.getElementById("collectedCount").textContent, 2);
   assert.equal(app.document.getElementById("masteredCount").textContent, 1);
-  assert.equal(app.document.getElementById("remainingCount").textContent, 67);
+  assert.equal(app.document.getElementById("remainingCount").textContent, 68);
 
   const seasonFilter = app.document.getElementById("seasonFilter");
   seasonFilter.value = "c7s3";
@@ -144,7 +144,7 @@ test("returning cards share edits, filters, and backup data with the original se
   assert.equal(reopened.document.getElementById("masteredCount").textContent, 1);
   await reopened.document.getElementById("exportFile").click();
   const backup = await reopened.exportedBlobs[0].text();
-  assert.equal(Object.keys(JSON.parse(backup).states).length, 367);
+  assert.equal(Object.keys(JSON.parse(backup).states).length, 368);
   const imported = createApp();
   const input = imported.document.getElementById("importFile");
   input.files = [{ name: "backup.json", text: async () => backup }];
@@ -185,7 +185,7 @@ test("preserves all 321 existing sprite IDs, order, and saved states when adding
   assert.deepEqual(currentIds.filter(id => previousIds.includes(id)), previousIds);
   assert.deepEqual(currentIds.filter(id => !previousIds.includes(id) && !app.card(id).dataset.seasons.includes("c8s1")), addedIds);
   const expandedSave = JSON.parse(app.localStorage.getItem(app.evaluate("LS_KEY")));
-  assert.equal(Object.keys(expandedSave.states).length, 367);
+  assert.equal(Object.keys(expandedSave.states).length, 368);
   assert.equal(app.evaluate("LEGACY_LS_KEY"), SAVE_KEY);
   assert.match(app.evaluate("LS_KEY"), /^fortnite-sprite-checklist:protected:v1:[a-f0-9]{16}$/);
   assert.equal(expandedSave.version, 3);
@@ -310,7 +310,7 @@ test("loads legacy checked saves and counts only returning marks in the current 
   const expandedSave = JSON.parse(app.localStorage.getItem(app.evaluate("LS_KEY")));
 
   assert.equal(expandedSave.version, 3);
-  assert.equal(Object.keys(expandedSave.states).length, 367);
+  assert.equal(Object.keys(expandedSave.states).length, 368);
   for (const [id, collected] of Object.entries(checked)) {
     const expected = collected ? "found" : "not-found";
     assert.equal(app.card(id).dataset.state, expected, `${id} retains its legacy checked value`);
